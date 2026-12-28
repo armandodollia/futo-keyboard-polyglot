@@ -45,11 +45,16 @@ self-corrections) or rewritten (rambler: a short, clear message) by an LLM. It i
   optional, so it can be left blank on a trusted tailnet.
 - **Parallel with the on-device model**, with a configurable strategy: prefer remote, fastest wins, remote only, or
   local only.
-- **Swearing and slang are never softened.** A result that censors the speaker is rejected, and the next option or the
-  raw transcript is used instead.
+- **Swearing is not softened.** The model is told to keep it, and a result that lost a swear word is rejected: the next
+  option or the raw transcript is used instead. That check uses a word list for English, Greek, Albanian and Spanish, so
+  other languages and new slang rely on the model alone.
+- **Private fields:** password fields are never cleaned, and in fields an app marks as private (incognito tabs) nothing is
+  sent to the server. Only the on-device model is used there, and without one the text stays as dictated.
 - **Keep original:** tap during "Cleaning up…" to keep the raw transcript.
-- **Any language:** the prompt names the voice input language in English (from Android's locale), which is also the
-  name the cleanup models are trained with.
+- **Any language:** the prompt names the language Whisper detected, in English, which is also the name the cleanup models
+  are trained with. On a keyboard with several languages, each dictation is cleaned in the language you spoke.
+- **Falls back to your words:** an incomplete, failed or timed-out cleanup is never used. The raw transcript is, with a
+  short notice.
 
 The feature is off by default. The build declares the INTERNET permission, which it uses only to contact the server
 you configure and, for model downloads (0004), GitHub and Hugging Face.
@@ -59,7 +64,11 @@ you configure and, for model downloads (0004), GitHub and Hugging Face.
 `patches/0003-on-device-cleanup.patch`:
 
 - **Separate native library:** `libllmcleanup.so` is built from a pinned modern llama.cpp (`patches/llama.cpp.version`,
-  fetched at build time) for 64-bit devices, with hidden symbols so it never clashes with FUTO's own copy.
+  fetched at build time) for 64-bit devices, with hidden symbols so it never clashes with FUTO's own copy. It needs a
+  processor with the dot-product and half-precision instructions (most phones since about 2019, or AVX2 on x86). Others are
+  told that it isn't available.
+- **Memory:** the model loads on first use and is freed after two minutes without a cleanup, or when Android runs low on
+  memory.
 - **Import a model:** under Dictation cleanup, *Import on-device model (.gguf)* loads a fine-tuned cleanup model, e.g. a
   Qwen3-1.7B at Q4_0 (~1 GB).
 - **Fully offline** when used alone, or as the backup for the remote server.
@@ -71,16 +80,26 @@ and importing them:
 
 - **Per language:** each card under Settings → Languages & Models shows "Available for <language>" with the typing
   model, voice model (choice of size) and dictionary, and "Update available" when a newer version is published.
-- **Dictation cleanup:** *Download on-device model (1.0 GB)* next to the Import button.
+- **Dictation cleanup:** *Download on-device model (1.0 GB)*, or one shared base plus a small file per language (0005).
 - **Safe:** nothing downloads without a tap, a metered connection asks first, the SHA-256 is checked, and the file is
-  installed exactly like a manual import. The list comes from [`models/index.json`](models/index.json).
+  installed exactly like a manual import. The old model is only replaced once the new one is complete. The list comes from
+  [`models/index.json`](models/index.json).
+
+### 0005 and 0006: Per-language cleanup models
+
+`patches/0005-cleanup-adapters.patch` and `patches/0006-dialect-adapters.patch`. Instead of one model for several
+languages, a shared base (1.0 GB, downloaded once) works with a small file (about 35 MB) per language:
+
+- **Used first:** a language with its own file uses base + file, any other language uses the single model if installed.
+- **Dialects:** a file can be for one region (es-MX). The keyboard's region picks it, or you choose under Dictation
+  cleanup when a language has more than one.
 
 ### 0007: Space bar touch area
 
 `patches/0007-space-bar-touch-area.patch`. Near-misses on the space bar used to type the letter above it (usually b):
 
 - **The gap above the space bar now types a space.** Stock FUTO gives the gap between the bottom letter row and the
-  space bar to the letter above it.
+  space bar to the letter above it. Keys above it that aren't letters (shift, digits, symbols) keep their whole area.
 - **When the word you typed is complete** (space is a valid next key for "Smart key-hit detection"), the lower third of
   the letters directly above the space bar also types a space. Stock FUTO let a boosted b beat a boosted space there.
 - **Setting:** Settings → Predictive text → *Space bar touch area*. "Directly above" means the gap and letter area

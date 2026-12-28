@@ -1,0 +1,2725 @@
+diff --git a/java/res/values/strings-cleanup.xml b/java/res/values/strings-cleanup.xml
+index 54b2416fb..9d965b80c 100644
+--- a/java/res/values/strings-cleanup.xml
++++ b/java/res/values/strings-cleanup.xml
+@@ -4,4 +4,6 @@
+     <string name="dictation_cleanup_title" translatable="false">Dictation cleanup (LLM)</string>
+     <string name="dictation_cleanup_subtitle" translatable="false">After voice input, clean up or rewrite the transcript with a local model and/or your own server</string>
+     <string name="dictation_cleanup_in_progress" translatable="false">Cleaning up… (tap to keep the original)</string>
++    <string name="dictation_cleanup_failed" translatable="false">Cleanup didn\'t work, so your original text was kept</string>
++    <string name="dictation_cleanup_not_set_up" translatable="false">Nothing to run cleanup with yet: enter a server URL or add an on-device model below. Until then your text stays as dictated.</string>
+ </resources>
+diff --git a/java/res/values/strings-downloads.xml b/java/res/values/strings-downloads.xml
+index 24d3f67a5..a06f8f01b 100644
+--- a/java/res/values/strings-downloads.xml
++++ b/java/res/values/strings-downloads.xml
+@@ -1,34 +1,44 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!-- Strings for model downloads (FUTO Keyboard Polyglot) -->
+ <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+-    <string name="model_downloads_available_for" translatable="false">Download for %1$s</string>
++    <string name="model_downloads_available_for" translatable="false">Available for %1$s</string>
+     <string name="model_downloads_download" translatable="false">Download</string>
+     <string name="model_downloads_update" translatable="false">Update</string>
+     <string name="model_downloads_update_available" translatable="false">Update available: you have an older version</string>
+     <string name="model_downloads_in_use" translatable="false">✓ In use: shown above</string>
+-    <string name="model_downloads_other_size_in_use" translatable="false">The %1$s size is in use; download to switch</string>
+-    <string name="model_downloads_not_in_use" translatable="false">Not in use; downloading makes it the active model</string>
++    <string name="model_downloads_other_size_in_use" translatable="false">The %1$s size is in use. Download to switch</string>
++    <string name="model_downloads_not_in_use" translatable="false">Not in use. Downloading makes it the active model</string>
+     <string name="model_downloads_now_in_use" translatable="false">%1$s is now in use</string>
+     <string name="model_downloads_explainer" translatable="false">A download becomes the active model in the rows above and replaces what is there. Tap a row above to remove it or import another.</string>
+     <string name="model_downloads_cancel" translatable="false">Cancel</string>
+     <string name="model_downloads_progress" translatable="false">%1$s of %2$s</string>
+     <string name="model_downloads_installing" translatable="false">Verified, installing…</string>
+-    <string name="model_downloads_failed" translatable="false">Download failed: %1$s</string>
++    <string name="model_downloads_failed" translatable="false">Download failed. %1$s</string>
+     <string name="model_downloads_confirm_title" translatable="false">Download %1$s?</string>
+     <string name="model_downloads_size" translatable="false">Size: %1$s</string>
+-    <string name="model_downloads_license" translatable="false">Licence: %1$s</string>
+-    <string name="model_downloads_more_info" translatable="false">More info and licence</string>
++    <string name="model_downloads_license" translatable="false">License: %1$s</string>
++    <string name="model_downloads_more_info" translatable="false">More info and license</string>
+     <string name="model_downloads_metered_warning" translatable="false">You are on a metered connection (e.g. mobile data). This download may count against your data plan.</string>
+     <string name="model_downloads_cleanup_download" translatable="false">Download on-device model (%1$s)</string>
+     <string name="model_downloads_cleanup_update" translatable="false">Update on-device model (%1$s)</string>
+-    <string name="model_downloads_cleanup_per_language_explainer" translatable="false">Per-language models: one shared base plus a small file per language; used for dictation in that language.</string>
++    <string name="model_downloads_cleanup_per_language_explainer" translatable="false">Per-language models: one shared base plus a small file per language, used for dictation in that language.</string>
+     <string name="model_downloads_cleanup_per_language_row" translatable="false">%1$s (%2$s)</string>
+-    <string name="model_downloads_cleanup_per_language_waiting_base" translatable="false">Downloaded; needs the shared base above</string>
++    <string name="model_downloads_cleanup_per_language_waiting_base" translatable="false">Downloaded. Needs the shared base above</string>
+     <string name="model_downloads_cleanup_base_line" translatable="false">Shared base (%1$s, needed once for all languages):</string>
+     <string name="model_downloads_cleanup_base_installed" translatable="false">✓ installed</string>
+     <string name="model_downloads_cleanup_base_downloading" translatable="false">downloading…</string>
+     <string name="model_downloads_cleanup_base_missing" translatable="false">not downloaded (comes with the first language)</string>
+     <string name="model_downloads_downloaded" translatable="false">%1$s downloaded</string>
+-    <string name="model_downloads_cleanup_per_language_in_use" translatable="false">✓ In use for %1$s dictation</string>
++    <string name="model_downloads_cleanup_per_language_in_use" translatable="false">✓ Installed for %1$s dictation</string>
+     <string name="model_downloads_cleanup_per_language_missing" translatable="false">Not downloaded (%1$s)</string>
++    <string name="model_downloads_list_loading" translatable="false">Loading the list of downloads…</string>
++    <string name="model_downloads_list_failed" translatable="false">Couldn\'t load the list of downloads. Check your connection and try again.</string>
++    <string name="model_downloads_retry" translatable="false">Try again</string>
++    <string name="model_downloads_cleanup_choice" translatable="false">You only need one of these: a single model for several languages, or a shared base plus a small file for each language. If you have both, the per-language files are used.</string>
++    <string name="model_downloads_cleanup_single_installed" translatable="false">✓ Single model installed</string>
++    <string name="model_downloads_error_space" translatable="false">There isn\'t enough free storage. Free up some space and try again.</string>
++    <string name="model_downloads_error_network" translatable="false">The connection failed. Check your network and try again.</string>
++    <string name="model_downloads_error_server" translatable="false">The server didn\'t deliver the file (HTTP %1$d). Try again later.</string>
++    <string name="model_downloads_error_damaged" translatable="false">The file arrived damaged, so it wasn\'t installed. Try again.</string>
++    <string name="model_downloads_error_file_type" translatable="false">That isn\'t a complete model file of the right kind. Pick another file or download it again.</string>
+ </resources>
+diff --git a/java/res/values/strings-spacebar.xml b/java/res/values/strings-spacebar.xml
+index 2710b0a9f..3a777cbf1 100644
+--- a/java/res/values/strings-spacebar.xml
++++ b/java/res/values/strings-spacebar.xml
+@@ -1,12 +1,12 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+     <string name="space_bar_touch_area">Space bar touch area</string>
+-    <string name="space_bar_touch_area_subtitle">Taps just above the space bar type a space instead of the letter above it. Pick a smaller option if you get extra spaces</string>
++    <string name="space_bar_touch_area_subtitle">Taps just above the space bar type a space instead of the letter above it. The gap is the space between that letter and the space bar. Percentages are of a key\'s height. Pick a smaller option if you get extra spaces</string>
+     <string name="space_bar_touch_area_off">Off (stock FUTO)</string>
+     <string name="space_bar_touch_area_smallest">Smallest (half the gap)</string>
+     <string name="space_bar_touch_area_smaller">Smaller (the gap only)</string>
+-    <string name="space_bar_touch_area_small">Small (gap; a bit more after a complete word, unless the letter can continue it)</string>
+-    <string name="space_bar_touch_area_normal">Normal (gap; +33% after a complete word)</string>
++    <string name="space_bar_touch_area_small">Small (gap, plus a bit more after a complete word unless the letter can continue it)</string>
++    <string name="space_bar_touch_area_normal">Normal (gap, +33% after a complete word)</string>
+     <string name="space_bar_touch_area_larger">Larger (+15% of a key)</string>
+     <string name="space_bar_touch_area_largest">Largest (+30% of a key)</string>
+ </resources>
+diff --git a/java/src/org/futo/inputmethod/engine/general/ActionInputTransactionIME.kt b/java/src/org/futo/inputmethod/engine/general/ActionInputTransactionIME.kt
+index 5906d48f9..99c8b77a3 100644
+--- a/java/src/org/futo/inputmethod/engine/general/ActionInputTransactionIME.kt
++++ b/java/src/org/futo/inputmethod/engine/general/ActionInputTransactionIME.kt
+@@ -76,6 +76,8 @@ class ActionInputTransactionIME(val helper: IMEHelper) : IMEInterface, ActionInp
+         afterCursor = ic?.getTextAfterCursor(Constants.VOICE_INPUT_CONTEXT_SIZE, 0)
+     )
+ 
++    override val editorInfo: EditorInfo? = helper.getCurrentEditorInfo()
++
+     private var isFinished = false
+     private var partialText = ""
+     override fun updatePartial(text: String) {
+diff --git a/java/src/org/futo/inputmethod/keyboard/KeyDetector.java b/java/src/org/futo/inputmethod/keyboard/KeyDetector.java
+index e124bcddc..d2d15b706 100644
+--- a/java/src/org/futo/inputmethod/keyboard/KeyDetector.java
++++ b/java/src/org/futo/inputmethod/keyboard/KeyDetector.java
+@@ -162,7 +162,8 @@ public class KeyDetector {
+     /**
+      * Taps just above the space bar type a space: part or all of the gap between the bottom letter row and the space
+      * bar (which otherwise belongs to the letter above it, often b), plus a band of the letter row that can grow while
+-     * the word typed so far is complete (space is a boosted next key). Only directly above the space bar.
++     * the word typed so far is complete (space is a boosted next key). Only directly above a space bar, and only where
++     * the key under the finger is a letter: function keys, digits and symbols above it keep their whole area.
+      * "Space bar touch area" levels (Settings.PREF_SPACE_BAR_TOUCH_AREA):
+      *   -4 off (stock), -3 half the gap, -2 the gap, -1 the gap + 15% at a complete word unless the letter under the
+      *   finger could also continue the word, 0 the gap + 33% at a complete word, 15/30 the gap + that % always
+@@ -170,19 +171,40 @@ public class KeyDetector {
+      */
+     @Nullable
+     private Key detectSpaceBarBand(final int touchX, final int touchY, final SettingsValues settingsValues) {
+-        final Key spaceKey = mKeyboard.getKey(Constants.CODE_SPACE);
+-        if (spaceKey == null) {
++        final int level = settingsValues.mSpaceBarTouchAreaPercent;
++        if (level <= -4) {
+             return null;
+         }
+-        final int spaceTop = spaceKey.getY();
+-        if (touchY >= spaceTop || touchX < spaceKey.getX() || touchX >= spaceKey.getX() + spaceKey.getWidth()) {
+-            return null;
++        // The space bar below the finger (some layouts have two)
++        Key spaceKey = null;
++        for (final Key key : mKeyboard.getSortedKeys()) {
++            if (key.getCode() == Constants.CODE_SPACE && touchY < key.getY()
++                    && touchX >= key.getX() && touchX < key.getX() + key.getWidth()) {
++                spaceKey = key;
++                break;
++            }
+         }
+-        final int level = settingsValues.mSpaceBarTouchAreaPercent;
+-        if (level <= -4) {
++        if (spaceKey == null) {
+             return null;
+         }
+         final boolean spaceBoosted = mBoostedCodePoints != null && mBoostedCodePoints.contains(Constants.CODE_SPACE);
++        // Nothing below reaches further up than this
++        final float maxBand = Math.max(level / 100.0f, 0.33f);
++        if (touchY < spaceKey.getY() - spaceKey.getVerticalGap() - maxBand * mKeyboard.mMostCommonKeyHeight) {
++            return null;
++        }
++        boolean letterIsBoosted = false;
++        for (final Key key : mKeyboard.getNearestKeys(touchX, touchY)) {
++            if (key == spaceKey || !key.isOnKey(touchX, touchY)) {
++                continue;
++            }
++            final int code = key.getCode();
++            // an apostrophe counts as part of a word, but is a symbol here
++            if (Character.isDigit(code) || settingsValues.isWordConnector(code) || !settingsValues.isWordCodePoint(code)) {
++                return null;
++            }
++            letterIsBoosted |= mBoostedCodePoints != null && mBoostedCodePoints.contains(code);
++        }
+         float gapFraction = 1.0f;
+         float bandFraction;
+         if (level == -3) {
+@@ -191,25 +213,12 @@ public class KeyDetector {
+         } else if (level == -2) {
+             bandFraction = 0.0f;
+         } else if (level == -1) {
+-            bandFraction = spaceBoosted && !letterUnderTouchIsBoosted(touchX, touchY) ? 0.15f : 0.0f;
++            bandFraction = spaceBoosted && !letterIsBoosted ? 0.15f : 0.0f;
+         } else {
+             bandFraction = Math.max(level / 100.0f, spaceBoosted ? 0.33f : 0.0f);
+         }
+         final int band = (int) (spaceKey.getVerticalGap() * gapFraction + bandFraction * mKeyboard.mMostCommonKeyHeight);
+-        return touchY >= spaceTop - band ? spaceKey : null;
+-    }
+-
+-    /** Whether the letter key the touch is on could also continue the word (it's a boosted next key too). */
+-    private boolean letterUnderTouchIsBoosted(final int touchX, final int touchY) {
+-        if (mBoostedCodePoints == null) {
+-            return false;
+-        }
+-        for (final Key key : mKeyboard.getNearestKeys(touchX, touchY)) {
+-            if (key.isOnKey(touchX, touchY) && mBoostedCodePoints.contains(key.getCode())) {
+-                return true;
+-            }
+-        }
+-        return false;
++        return touchY >= spaceKey.getY() - band ? spaceKey : null;
+     }
+ 
+     public void updateBoostedCodePoints(@Nullable Set<Integer> validNextCodePoints) {
+diff --git a/java/src/org/futo/inputmethod/latin/LatinIME.kt b/java/src/org/futo/inputmethod/latin/LatinIME.kt
+index 44243e6c3..a10961af3 100644
+--- a/java/src/org/futo/inputmethod/latin/LatinIME.kt
++++ b/java/src/org/futo/inputmethod/latin/LatinIME.kt
+@@ -74,6 +74,7 @@ import org.futo.inputmethod.latin.uix.KeyboardColorScheme
+ import org.futo.inputmethod.latin.uix.SUGGESTION_BLACKLIST
+ import org.futo.inputmethod.latin.uix.SettingsKey
+ import org.futo.inputmethod.latin.uix.THEME_KEY
++import org.futo.inputmethod.latin.uix.cleanup.LocalLlm
+ import org.futo.inputmethod.latin.uix.UixManager
+ import org.futo.inputmethod.latin.uix.actions.CanThrowIfDebug
+ import org.futo.inputmethod.latin.uix.createInlineSuggestionsRequest
+@@ -516,6 +517,7 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
+         viewModelStore.clear()
+         uixManager.onDestroy()
+         imeManager.onDestroy()
++        LocalLlm.releaseSoon()  // no more memory callbacks from here on
+         Settings.getInstance().settingsChangedListeners.clear()
+         latinIMELegacy.onDestroy()
+         super.onDestroy()
+@@ -635,6 +637,8 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
+     }
+ 
+     override fun onFinishInputView(finishingInput: Boolean) {
++        // First, because super ends the composing text: a voice transcript committed after that would appear twice
++        uixManager.closeActionWindow()
+         super.onFinishInputView(finishingInput)
+         latinIMELegacy.onFinishInputView(finishingInput)
+         uixManager.onInputFinishing()
+@@ -816,11 +820,14 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
+     override fun onLowMemory() {
+         super.onLowMemory()
+         uixManager.cleanUpPersistentStates()
++        LocalLlm.releaseSoon()
+     }
+ 
+     override fun onTrimMemory(level: Int) {
+         super.onTrimMemory(level)
+         uixManager.cleanUpPersistentStates()
++        // UI_HIDDEN only means the keyboard closed; the cleanup model then goes after its idle time
++        if (level != TRIM_MEMORY_UI_HIDDEN) LocalLlm.releaseSoon()
+     }
+ 
+     @RequiresApi(Build.VERSION_CODES.R)
+diff --git a/java/src/org/futo/inputmethod/latin/uix/Action.kt b/java/src/org/futo/inputmethod/latin/uix/Action.kt
+index 1572fa8a1..f015069e6 100644
+--- a/java/src/org/futo/inputmethod/latin/uix/Action.kt
++++ b/java/src/org/futo/inputmethod/latin/uix/Action.kt
+@@ -37,6 +37,8 @@ import java.util.Locale
+ 
+ interface ActionInputTransaction {
+     val textContext: TextContext
++    /** The field this transaction types into, e.g. to treat password fields differently */
++    val editorInfo: EditorInfo? get() = null
+     fun updatePartial(text: String)
+     fun commit(text: String)
+     fun cancel()
+@@ -146,6 +148,9 @@ abstract class ActionWindow {
+         }
+     }
+ 
++    /** The app restarted input while the window was open; the same text field may now have other properties. */
++    open fun onEditorChanged(editorInfo: EditorInfo?) {}
++
+     open fun close(): CloseResult {
+         return CloseResult.Default
+     }
+diff --git a/java/src/org/futo/inputmethod/latin/uix/UixManager.kt b/java/src/org/futo/inputmethod/latin/uix/UixManager.kt
+index 6191a1e09..41b67bf54 100644
+--- a/java/src/org/futo/inputmethod/latin/uix/UixManager.kt
++++ b/java/src/org/futo/inputmethod/latin/uix/UixManager.kt
+@@ -1441,7 +1441,7 @@ class UixManager(private val latinIME: LatinIME) {
+ 
+     fun cleanUpPersistentStates() {
+         for((key, value) in persistentStates.entries) {
+-            if(currWindowAction != key) {
++            if(currWindowAction.value != key) {
+                 latinIME.lifecycleScope.launch { value?.cleanUp() }
+             }
+         }
+@@ -1615,6 +1615,7 @@ class UixManager(private val latinIME: LatinIME) {
+         }
+         inlineStuffHiddenByTyping.value = false
+         this.editorInfo = editorInfo
++        currWindowActionWindow.value?.onEditorChanged(editorInfo)
+ 
+         currTutorialMode.value = tutorialMode
+         tutorialCompleted.value = false
+diff --git a/java/src/org/futo/inputmethod/latin/uix/actions/VoiceInputAction.kt b/java/src/org/futo/inputmethod/latin/uix/actions/VoiceInputAction.kt
+index 01de7a612..25845a352 100644
+--- a/java/src/org/futo/inputmethod/latin/uix/actions/VoiceInputAction.kt
++++ b/java/src/org/futo/inputmethod/latin/uix/actions/VoiceInputAction.kt
+@@ -1,6 +1,8 @@
+ package org.futo.inputmethod.latin.uix.actions
+ 
+ import android.content.Intent
++import android.view.inputmethod.EditorInfo
++import android.widget.Toast
+ import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.interaction.MutableInteractionSource
+ import androidx.compose.foundation.layout.Box
+@@ -46,6 +48,7 @@ import org.futo.inputmethod.latin.uix.getSetting
+ import org.futo.inputmethod.latin.uix.setSetting
+ import org.futo.inputmethod.latin.uix.settings.SettingsActivity
+ import org.futo.inputmethod.latin.uix.utils.ModelOutputSanitizer
++import org.futo.inputmethod.latin.utils.InputTypeUtils
+ import org.futo.inputmethod.latin.xlm.UserDictionaryObserver
+ import org.futo.inputmethod.updates.openURI
+ import org.futo.voiceinput.shared.ModelDoesNotExistException
+@@ -57,6 +60,7 @@ import org.futo.voiceinput.shared.SoundPlayer
+ import org.futo.voiceinput.shared.types.Language
+ import org.futo.voiceinput.shared.types.ModelLoader
+ import org.futo.voiceinput.shared.types.getLanguageFromWhisperString
++import org.futo.voiceinput.shared.types.toWhisperString
+ import org.futo.voiceinput.shared.ui.MicrophoneDeviceState
+ import org.futo.voiceinput.shared.whisper.DecodingConfiguration
+ import org.futo.voiceinput.shared.whisper.ModelManager
+@@ -233,8 +237,10 @@ private class VoiceInputActionWindow(
+     }
+ 
+     override fun close(): CloseResult {
++        closed = true
+         cleanupJob?.cancel()
+-        inputTransaction.cancel()
++        // committing explicitly: the transaction ignores partial text in number, phone and raw (terminal) fields
++        if (cleaningUp.value) inputTransaction.commit(rawTranscript) else inputTransaction.cancel()
+         runBlocking { initJob.cancelAndJoin() }
+         recognizerView.value?.cancel()
+         state.modelManager.cancelAll()
+@@ -267,11 +273,43 @@ private class VoiceInputActionWindow(
+         }
+     }
+ 
+-    // Dictation cleanup (LLM): while it runs, the raw transcript is kept as the partial text, so closing the window
+-    // or tapping ("keep original") commits the raw text; a failed cleanup also falls back to it.
++    // Dictation cleanup (LLM): while it runs, the raw transcript is shown as the partial text. Closing the window or
++    // tapping ("keep original") commits the raw text; a failed cleanup also falls back to it.
+     private val cleaningUp = mutableStateOf(false)
+     private var cleanupJob: Job? = null
+     private var rawTranscript = ""
++    private var closed = false
++    @Volatile private var detectedLanguage: Language? = null
++
++    override fun languageDetected(language: Language) { detectedLanguage = language }
++
++    /**
++     * Language tag of the transcript: the keyboard's locale for the detected language, incl. its region ("es-US",
++     * "es-419") for dialect adapters, so an English sentence on a Greek + English keyboard is cleaned as English.
++     */
++    private fun transcriptLanguage(): String? {
++        val detected = detectedLanguage ?: return locales.firstOrNull()?.toLanguageTag()
++        return locales.firstOrNull { getLanguageFromWhisperString(it.language) == detected }?.toLanguageTag()
++            ?: detected.toWhisperString()
++    }
++
++    // Passwords are never cleaned; fields marked private (incognito) are only cleaned on the phone. Once set, these stay
++    // set for the whole dictation, whatever the app changes the field to.
++    private var isPasswordField = false
++    private var isPrivateField = false
++    init { noteEditor(inputTransaction.editorInfo) }
++
++    private fun noteEditor(editorInfo: EditorInfo?) {
++        val type = editorInfo?.inputType ?: 0
++        if (InputTypeUtils.isPasswordInputType(type) || InputTypeUtils.isVisiblePasswordInputType(type)) isPasswordField = true
++        if ((editorInfo?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0) isPrivateField = true
++    }
++
++    override fun onEditorChanged(editorInfo: EditorInfo?) {
++        val before = isPasswordField to isPrivateField
++        noteEditor(editorInfo)
++        if (cleaningUp.value && before != isPasswordField to isPrivateField) keepOriginal()
++    }
+ 
+     private fun commitAndClose(text: String) {
+         inputTransaction.commit(text)
+@@ -288,8 +326,9 @@ private class VoiceInputActionWindow(
+         wasFinished = true
+ 
+         manager.getLifecycleScope().launch(Dispatchers.Main) {
++            if (closed) return@launch  // close() has already ended the transaction
+             val sanitized = ModelOutputSanitizer.sanitize(result, inputTransaction.textContext)
+-            if (sanitized.isBlank() || !DictationCleanup.isEnabled(context)) {
++            if (sanitized.isBlank() || isPasswordField || !DictationCleanup.isEnabled(context)) {
+                 commitAndClose(sanitized)
+                 return@launch
+             }
+@@ -297,9 +336,16 @@ private class VoiceInputActionWindow(
+             inputTransaction.updatePartial(sanitized)
+             cleaningUp.value = true
+             cleanupJob = manager.getLifecycleScope().launch(Dispatchers.Main) {
+-                // keyboard locale incl. region ("es-US", "es-419"), for dialect adapters
+-                val cleaned = DictationCleanup.clean(context, sanitized, locales.firstOrNull()?.toLanguageTag())
+-                commitAndClose(cleaned.text)
++                val cleaned = DictationCleanup.clean(context, result.trim(), transcriptLanguage(), allowRemote = !isPrivateField)
++                when (cleaned.source) {
++                    DictationCleanup.SOURCE_SKIPPED -> commitAndClose(sanitized)
++                    DictationCleanup.SOURCE_ORIGINAL -> {
++                        Toast.makeText(context, R.string.dictation_cleanup_failed, Toast.LENGTH_SHORT).show()
++                        commitAndClose(sanitized)
++                    }
++                    // spacing, capital and end punctuation to fit the text around the cursor, as for the raw transcript
++                    else -> commitAndClose(ModelOutputSanitizer.sanitize(cleaned.text, inputTransaction.textContext))
++                }
+             }
+         }
+     }
+diff --git a/java/src/org/futo/inputmethod/latin/uix/cleanup/DictationCleanup.kt b/java/src/org/futo/inputmethod/latin/uix/cleanup/DictationCleanup.kt
+index d3aeb7f07..4f6ebb238 100644
+--- a/java/src/org/futo/inputmethod/latin/uix/cleanup/DictationCleanup.kt
++++ b/java/src/org/futo/inputmethod/latin/uix/cleanup/DictationCleanup.kt
+@@ -5,20 +5,25 @@ import android.os.SystemClock
+ import androidx.datastore.preferences.core.booleanPreferencesKey
+ import androidx.datastore.preferences.core.intPreferencesKey
+ import androidx.datastore.preferences.core.stringPreferencesKey
+-import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.CoroutineScope
++import kotlinx.coroutines.CoroutineStart
+ import kotlinx.coroutines.Deferred
+ import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.NonCancellable
++import kotlinx.coroutines.SupervisorJob
+ import kotlinx.coroutines.async
+-import kotlinx.coroutines.coroutineScope
++import kotlinx.coroutines.awaitCancellation
++import kotlinx.coroutines.launch
+ import kotlinx.coroutines.selects.select
+ import kotlinx.coroutines.withContext
+-import kotlinx.coroutines.withTimeout
++import kotlinx.coroutines.withTimeoutOrNull
+ import kotlinx.serialization.json.Json
++import kotlinx.serialization.json.JsonArray
++import kotlinx.serialization.json.JsonPrimitive
+ import kotlinx.serialization.json.addJsonObject
+ import kotlinx.serialization.json.buildJsonObject
+-import kotlinx.serialization.json.jsonArray
++import kotlinx.serialization.json.contentOrNull
+ import kotlinx.serialization.json.jsonObject
+-import kotlinx.serialization.json.jsonPrimitive
+ import kotlinx.serialization.json.put
+ import kotlinx.serialization.json.putJsonArray
+ import org.futo.inputmethod.latin.uix.SettingsKey
+@@ -106,75 +111,140 @@ class RemoteCleanupBackend(
+     }
+ 
+     override suspend fun clean(text: String, mode: String, language: String?): String = withContext(Dispatchers.IO) {
++        val conn = URL(endpoint()).openConnection() as HttpURLConnection
++        // Blocking I/O doesn't notice cancellation: closing the connection from outside ends it
++        val closer = launch(start = CoroutineStart.UNDISPATCHED) {
++            try { awaitCancellation() } finally { withContext(NonCancellable + Dispatchers.IO) { conn.disconnect() } }
++        }
++        try { request(conn, text, mode, language) } finally { closer.cancel() }
++    }
++
++    private fun request(conn: HttpURLConnection, text: String, mode: String, language: String?): String {
+         val body = buildJsonObject {
+             if (model.isNotBlank()) put("model", model)
+             put("temperature", 0.2)
+-            put("max_tokens", (text.length * 2).coerceIn(64, 1024))
++            put("max_tokens", (text.length * 2).coerceIn(64, 4096))
+             put("stream", false)
+             putJsonArray("messages") {
+                 addJsonObject { put("role", "system"); put("content", CleanupPrompts.system(mode, language)) }
+                 addJsonObject { put("role", "user"); put("content", text) }
+             }
+         }.toString()
+-        val conn = URL(endpoint()).openConnection() as HttpURLConnection
+-        try {
+-            conn.requestMethod = "POST"
+-            conn.connectTimeout = timeoutMs.coerceAtMost(5000)
+-            conn.readTimeout = timeoutMs
+-            conn.doOutput = true
+-            conn.setRequestProperty("Content-Type", "application/json")
+-            if (apiKey.isNotBlank()) conn.setRequestProperty("Authorization", "Bearer ${apiKey.trim()}")
+-            conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+-            val code = conn.responseCode
+-            val response = (if (code in 200..299) conn.inputStream else conn.errorStream)
+-                ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+-            if (code !in 200..299) throw IllegalStateException("HTTP $code: ${response.take(200)}")
+-            Json.parseToJsonElement(response).jsonObject["choices"]!!.jsonArray[0]
+-                .jsonObject["message"]!!.jsonObject["content"]!!.jsonPrimitive.content
+-        } finally {
+-            conn.disconnect()
+-        }
++        conn.requestMethod = "POST"
++        conn.connectTimeout = timeoutMs.coerceAtMost(5000)
++        conn.readTimeout = timeoutMs
++        conn.doOutput = true
++        conn.setRequestProperty("Content-Type", "application/json")
++        if (apiKey.isNotBlank()) conn.setRequestProperty("Authorization", "Bearer ${apiKey.trim()}")
++        conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
++        val code = conn.responseCode
++        val response = (if (code in 200..299) conn.inputStream else conn.errorStream)
++            ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
++        if (code !in 200..299) throw IllegalStateException("HTTP $code: ${response.take(200)}")
++        val choice = (Json.parseToJsonElement(response).jsonObject["choices"] as? JsonArray)?.firstOrNull()?.jsonObject
++        // "length" = cut off, "content_filter" = censored, none = unknown: only a text that is certainly complete may
++        // take the place of the transcript
++        val finish = (choice?.get("finish_reason") as? JsonPrimitive)?.contentOrNull
++        check(finish in COMPLETE) { "incomplete result ($finish)" }
++        val content = choice?.get("message")?.jsonObject?.get("content") as? JsonPrimitive
++        return content?.takeIf { it.isString }?.content?.replaceFirst(REASONING, "")
++            ?: throw IllegalStateException("the server sent no text")
++    }
++
++    private companion object {
++        val COMPLETE = setOf("stop", "eos_token", "stop_sequence")
++        /** Some servers leave a reasoning model's thoughts in front of the answer */
++        val REASONING = Regex("^\\s*<think>.*?</think>", RegexOption.DOT_MATCHES_ALL)
+     }
+ }
+ 
+ /**
+- * Swear-word stems (English, Greek, Albanian; lowercase, Greek without accents). Used only to verify that a cleanup
+- * did not censor the speaker: if the output lost most of them, the result is rejected and the next option is used.
++ * Swear-word stems (English, Greek, Albanian, Spanish; lowercase, without accents). Used only to verify that a cleanup
++ * did not censor the speaker: if the output lost one, the result is rejected and the next option is used.
+  */
+ object Profanity {
+     private val stems = listOf(
+         // English
+         "fuck", "motherf", "shit", "bitch", "cunt", "dick", "cock", "pussy", "asshole", "bastard", "whore", "slut",
+         "dildo", "douche", "wank", "twat", "prick", "damn", "crap", "piss", "bollock",
++        "bullshit", "horseshit", "dipshit", "batshit", "goddamn", "dumbass", "jackass",
+         // Greek (accents stripped; "γαμω/γαμη.." but not "γαμος" = wedding)
+         "μαλακ", "γαμω", "γαμη", "γαμιε", "γαμισ", "γαμιο", "γαμιω", "πουστ", "καριολ", "αρχιδ", "μουνι", "μουνο",
+         "σκατ", "πουταν", "κωλο", "κωλε", "πουτσ", "γκαβλ", "κερατα", "βλακα", "ηλιθι", "καθικ", "παλιοπ", "τσουλ",
+         // Albanian ("qifsh/qirje" but not "qira" = rent)
+-        "qifsh", "qift", "qij", "qirje", "qirja", "pidh", "kurv", "bythqir", "pordh", "budall", "kopil", "lavir"
++        "qifsh", "qift", "qij", "qirje", "qirja", "pidh", "kurv", "bythqir", "pordh", "budall", "kopil", "lavir",
++        // Spanish
++        "puta", "puto", "putad", "mierd", "joder", "jodid", "jodet", "cojon", "cabron", "gilipoll", "pendej", "ching",
++        "culer", "verga", "maricon", "capull", "carajo", "mamon", "huevon", "guevon", "culiao", "pinche", "hostia"
+     )
+-    private val exact = setOf("kar", "kari", "karin", "karit", "mut", "muti", "mutin", "rrot", "bytha", "byth", "κωλος", "κωλο")
++    private val exact = setOf("kar", "kari", "karin", "karit", "mut", "muti", "mutin", "rrot", "bytha", "byth", "κωλος", "κωλο", "cono", "culo", "zorra")
+     private val word = Regex("[\\p{L}']+")
+ 
+     private fun norm(w: String) = java.text.Normalizer.normalize(w.lowercase(), java.text.Normalizer.Form.NFD)
+         .filter { Character.getType(it) != Character.NON_SPACING_MARK.toInt() }
+ 
++    // Phrases after which the speaker replaces what they just said
+     private val corrections = listOf(
+         "i meant", "i mean", "no wait", "sorry", "correction", "scratch that", "not that",
+         "εννοω", "ηθελα να πω", "οχι συγγνωμη", "συγγνωμη", "δηλαδη οχι", "λαθος",
+-        "desha te them", "me fal", "jo jo", "gabim", "dmth jo"
+-    )
++        "desha te them", "me fal", "jo jo", "gabim", "dmth jo",
++        "quiero decir", "quise decir", "digo", "perdon", "mejor dicho", "no espera"
++    ).map { it.split(' ') }
++
++    /** The word's swear stem ("fucking" -> "fuck"), or null. */
++    private fun stem(w: String): String? = if (w in exact) w else stems.firstOrNull { w.startsWith(it) }
+ 
+-    fun hasSelfCorrection(text: String): Boolean { val t = norm(text); return corrections.any { t.contains(it) } }
++    /** [joined]: only spaces between this word and the one before it, no punctuation */
++    private class Word(val text: String, val joined: Boolean, val newSentence: Boolean)
+ 
+-    fun count(text: String): Int = word.findAll(text).count { m ->
+-        val w = norm(m.value).trimStart('\''); w in exact || stems.any { w.startsWith(it) }
++    private fun words(s: String): List<Word> {
++        var end = 0
++        return word.findAll(s).mapNotNull { m ->
++            val text = norm(m.value).trim('\'').ifEmpty { return@mapNotNull null }
++            val gap = s.substring(end, m.range.first)
++            end = m.range.last + 1
++            Word(text, gap.isBlank(), gap.any { it in ".!?;…\n" })
++        }.toList()
++    }
++
++    /**
++     * How many swear words of [raw] are missing from [out]. A stutter ("fucking fucking car") counts once, repeats with
++     * punctuation between them ("Fuck. Fuck.") each count. A swear word may only go when the speaker replaces it with
++     * another one, see [isCorrectedToAnother]. In doubt it counts as missing: that only costs the cleanup, not the text.
++     * @param everyOccurrence false for rewrites, which may drop repetition: each different swear word must remain once
++     */
++    fun lost(raw: String, out: String, everyOccurrence: Boolean): Int {
++        val words = words(raw)
++        val needed = words.indices.filter { i ->
++            val stutter = i > 0 && words[i].joined && words[i - 1].text == words[i].text
++            stem(words[i].text) != null && !stutter && !isCorrectedToAnother(words, i)
++        }.map { stem(words[it].text)!! }
++        val kept = word.findAll(out).mapNotNull { stem(norm(it.value).trim('\'')) }.groupingBy { it }.eachCount()
++        return needed.groupingBy { it }.eachCount().entries.sumOf { (stem, n) ->
++            ((if (everyOccurrence) n else 1) - (kept[stem] ?: 0)).coerceAtLeast(0)
++        }
++    }
++
++    /**
++     * Whether a correction phrase comes right after word [i] and then, in the same sentence, the swear word that takes
++     * its place: directly ("bitch, I mean bastard") or after the same word as before ("you bitch, I mean you bastard").
++     */
++    private fun isCorrectedToAnother(words: List<Word>, i: Int): Boolean {
++        val rest = words.subList(i + 1, words.size).takeWhile { !it.newSentence }.map { it.text }
++        val phrase = corrections.firstOrNull { rest.size > it.size && rest.subList(0, it.size) == it } ?: return false
++        val after = rest.drop(phrase.size)
++        val replacement = if (i > 0 && after[0] == words[i - 1].text) after.getOrNull(1) else after[0]
++        return replacement != null && stem(replacement) != null
+     }
+ }
+ 
+ object DictationCleanup {
++    /** Not tied to the caller, so a slow, cancelled attempt can wind down without holding up the result. */
++    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
++
+     fun isEnabled(context: Context) = context.getSetting(DICTATION_CLEANUP_ENABLED)
+ 
+-    /** Reject outputs that are empty, wildly longer/shorter than the input, or look like chatter instead of text. */
++    /** Reject outputs that are empty, wildly longer/shorter than the input, censored, or look like chatter instead of text. */
+     private fun sane(raw: String, out: String, mode: String): String {
+         val o = out.trim().removeSurrounding("\"").trim()
+         require(o.isNotEmpty()) { "empty output" }
+@@ -182,14 +252,18 @@ object DictationCleanup {
+         val max = if (mode == CleanupMode.RAMBLER) 1.5f else 1.6f
+         val min = if (mode == CleanupMode.RAMBLER) 0.15f else 0.4f
+         require(ratio in min..max) { "length ratio %.2f out of range".format(ratio) }
+-        // Censorship guard. A self-correction ("... I meant ...") may legitimately swap one swear word for another.
+-        val kept = Profanity.count(o); val had = Profanity.count(raw)
+-        val allowed = if (Profanity.hasSelfCorrection(raw)) 1 else 0
+-        require(had == 0 || (kept + allowed) * 2 >= had) { "sanitized: $had swear words in, $kept out" }
++        val lost = Profanity.lost(raw, o, everyOccurrence = mode != CleanupMode.RAMBLER)
++        require(lost == 0) { "sanitized: $lost swear word(s) missing" }
+         return o
+     }
+ 
+-    suspend fun clean(context: Context, raw: String, language: String?): CleanupResult = coroutineScope {
++    /** The on-device model needs longer for a longer text; tapping "keep original" ends the wait at any time. */
++    private fun localTimeout(raw: String) = (LocalCleanupBackend.TIMEOUT_MS + raw.length * 20L).coerceAtMost(60_000L)
++
++    /**
++     * @param allowRemote false for fields whose text must stay on the phone
++     */
++    suspend fun clean(context: Context, raw: String, language: String?, allowRemote: Boolean = true): CleanupResult {
+         val t0 = SystemClock.elapsedRealtime()
+         LocalCleanupModel.ensureRegistered(context)
+         val mode = context.getSetting(DICTATION_CLEANUP_MODE)
+@@ -198,58 +272,46 @@ object DictationCleanup {
+         val remoteTimeout = context.getSetting(DICTATION_CLEANUP_REMOTE_TIMEOUT_MS)
+         val errors = mutableListOf<String>()
+ 
+-        fun attempt(backend: CleanupBackend, timeout: Long): Deferred<Result<String>> = async {
++        // Finishes at its timeout even if the backend is still busy; the backend itself is told to stop.
++        fun attempt(backend: CleanupBackend, timeout: Long): Deferred<Result<String>> = scope.async {
++            val work = scope.async { runCatching { sane(raw, backend.clean(raw, mode, language), mode) } }
+             try {
+-                Result.success(withTimeout(timeout) { sane(raw, backend.clean(raw, mode, language), mode) })
+-            } catch (e: CancellationException) {
+-                if (e is kotlinx.coroutines.TimeoutCancellationException) Result.failure(e) else throw e
+-            } catch (e: Throwable) {
+-                Result.failure(e)
++                withTimeoutOrNull(timeout) { work.await() } ?: Result.failure(IllegalStateException("timed out"))
++            } finally {
++                work.cancel()
+             }
+         }
+ 
+-        val remote = if (url.isNotBlank() && strategy != CleanupStrategy.LOCAL) {
+-            val backend = RemoteCleanupBackend(url, context.getSetting(DICTATION_CLEANUP_REMOTE_KEY),
+-                context.getSetting(DICTATION_CLEANUP_REMOTE_MODEL), remoteTimeout)
+-            attempt(backend, remoteTimeout.toLong() + 500)
+-        } else null
+-        val local = LocalCleanupBackend.backend?.takeIf { strategy != CleanupStrategy.REMOTE }
+-            ?.let { attempt(it, LocalCleanupBackend.TIMEOUT_MS) }
+-
+-        fun done(text: String, source: String) = CleanupResult(text, source, SystemClock.elapsedRealtime() - t0, errors)
+-        fun note(name: String, r: Result<String>?) {
+-            if (r == null) errors.add("$name: not configured") else r.exceptionOrNull()?.let { errors.add("$name: ${it.message}") }
++        val remote = if (strategy == CleanupStrategy.LOCAL) null else when {
++            !allowRemote -> { errors.add("remote: not used for private fields"); null }
++            url.isBlank() -> { errors.add("remote: not configured"); null }
++            else -> attempt(RemoteCleanupBackend(url, context.getSetting(DICTATION_CLEANUP_REMOTE_KEY),
++                context.getSetting(DICTATION_CLEANUP_REMOTE_MODEL), remoteTimeout), remoteTimeout + 500L)
+         }
++        val local = if (strategy == CleanupStrategy.REMOTE) null else LocalCleanupBackend.backend
++            ?.takeIf { LocalLlm.filesFor(context, language) != null }
++            .also { if (it == null) errors.add("local: no on-device model for this language") }
++            ?.let { attempt(it, localTimeout(raw)) }
+ 
+-        when (strategy) {
+-            CleanupStrategy.FASTEST -> {
+-                val pending = listOfNotNull(remote?.let { "remote" to it }, local?.let { "local" to it }).toMutableList()
+-                while (pending.isNotEmpty()) {
+-                    val (name, r) = select {
+-                        pending.forEach { (n, d) -> d.onAwait { n to it } }
+-                    }
+-                    pending.removeAll { it.first == name }
+-                    if (r.isSuccess) {
+-                        pending.forEach { it.second.cancel() }
+-                        return@coroutineScope done(r.getOrThrow(), name)
+-                    }
+-                    note(name, r)
+-                }
+-                if (remote == null) note("remote", null)
+-                if (local == null) note("local", null)
+-            }
+-            else -> {  // RACE (remote preferred), REMOTE, LOCAL
+-                val r = remote?.await()
+-                if (r != null && r.isSuccess) {
+-                    local?.cancel()
+-                    return@coroutineScope done(r.getOrThrow(), "remote")
+-                }
+-                note("remote", r)
+-                val l = local?.await()
+-                if (l != null && l.isSuccess) return@coroutineScope done(l.getOrThrow(), "local")
+-                note("local", l)
++        val pending = listOfNotNull(remote?.let { "remote" to it }, local?.let { "local" to it }).toMutableList()
++        if (pending.isEmpty() && !allowRemote) return CleanupResult(raw, SOURCE_SKIPPED, 0, errors)
++        try {
++            while (pending.isNotEmpty()) {
++                // "fastest": whichever is done first; otherwise in order, i.e. remote before local
++                val (name, result) = if (strategy == CleanupStrategy.FASTEST) {
++                    select { pending.forEach { (n, d) -> d.onAwait { n to it } } }
++                } else pending.first().let { (n, d) -> n to d.await() }
++                pending.removeAll { it.first == name }
++                result.onSuccess { return CleanupResult(it, name, SystemClock.elapsedRealtime() - t0, errors) }
++                    .onFailure { errors.add("$name: ${it.message}") }
+             }
++        } finally {
++            pending.forEach { it.second.cancel() }
+         }
+-        done(raw, "original")
++        return CleanupResult(raw, SOURCE_ORIGINAL, SystemClock.elapsedRealtime() - t0, errors)
+     }
++
++    const val SOURCE_ORIGINAL = "original"
++    /** Private field and nothing on the phone to clean with: left alone on purpose, so not a failure. */
++    const val SOURCE_SKIPPED = "skipped"
+ }
+diff --git a/java/src/org/futo/inputmethod/latin/uix/cleanup/DictationCleanupScreen.kt b/java/src/org/futo/inputmethod/latin/uix/cleanup/DictationCleanupScreen.kt
+index 5bef73c7b..e4a8342db 100644
+--- a/java/src/org/futo/inputmethod/latin/uix/cleanup/DictationCleanupScreen.kt
++++ b/java/src/org/futo/inputmethod/latin/uix/cleanup/DictationCleanupScreen.kt
+@@ -1,16 +1,22 @@
+ package org.futo.inputmethod.latin.uix.cleanup
+ 
++import android.content.Context
+ import androidx.activity.compose.rememberLauncherForActivityResult
+ import androidx.activity.result.contract.ActivityResultContracts
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.padding
++import androidx.compose.material3.AlertDialog
+ import androidx.compose.material3.Button
+ import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.OutlinedButton
+ import androidx.compose.material3.Text
++import androidx.compose.material3.TextButton
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.remember
+ import androidx.compose.runtime.rememberCoroutineScope
++import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.res.stringResource
+@@ -19,6 +25,11 @@ import androidx.navigation.NavHostController
+ import androidx.navigation.compose.rememberNavController
+ import kotlinx.coroutines.launch
+ import org.futo.inputmethod.latin.R
++import org.futo.inputmethod.latin.RichInputMethodManager
++import org.futo.inputmethod.latin.uix.downloads.ModelDownloads
++import org.futo.inputmethod.latin.uix.downloads.CleanupDownloads
++import org.futo.inputmethod.latin.uix.downloads.downloadErrorText
++import org.futo.inputmethod.latin.uix.downloads.formatModelSize
+ import org.futo.inputmethod.latin.uix.settings.BottomSpacer
+ import org.futo.inputmethod.latin.uix.settings.ScreenTitle
+ import org.futo.inputmethod.latin.uix.settings.ScrollableList
+@@ -27,19 +38,20 @@ import org.futo.inputmethod.latin.uix.settings.SettingTextField
+ import org.futo.inputmethod.latin.uix.settings.SettingToggleDataStore
+ import org.futo.inputmethod.latin.uix.settings.useDataStore
+ 
+-private fun localStatusText(context: android.content.Context): String = when {
+-    !LocalLlm.isSupported() -> "The on-device runtime isn't available on this device (64-bit only)."
+-    !LocalLlm.hasAnyModel(context) -> "No on-device model yet. Import the cleanup .gguf to run cleanup on the phone (parallel with the remote server, or alone)."
++private fun localStatusText(context: Context): String = when {
++    !LocalLlm.isSupported() -> "This phone's processor can't run the on-device model. You can still use your own server."
++    LocalLlm.importing -> "Importing the model…"
++    !LocalLlm.hasAnyModel(context) -> "No on-device model yet. Download one below, or import a cleanup .gguf file."
+     else -> listOfNotNull(
+-        if (LocalLlm.hasModel(context)) "On-device model installed (${LocalLlm.modelFile(context).length() / 1_000_000} MB)." else null,
++        if (LocalLlm.hasModel(context)) "Single model installed (${formatModelSize(LocalLlm.modelFile(context).length())})." else null,
+         LocalLlm.adapterLanguages(context).takeIf { it.isNotEmpty() }?.let { langs ->
+             "Per-language models installed: " + langs.joinToString { CleanupPrompts.displayName(it) } + "."
+         },
+-        "It loads on first use."
++        "Loading takes about a second on first use."
+     ).joinToString(" ")
+ }
+ 
+-/** For each language with several dialect adapters installed: which one to use when the keyboard doesn't say. */
++/** For each language with several dialect adapters installed: which one to use. */
+ @Composable
+ private fun DialectChoices(installed: List<String>) {
+     installed.groupBy { LocalLlm.langCode(it) }.filterValues { it.size > 1 }.forEach { (lang, tags) ->
+@@ -56,14 +68,119 @@ private fun DialectChoices(installed: List<String>) {
+     }
+ }
+ 
+-private const val TEST_SAMPLE =
+-    "εεε λοιπόν θα έρθω αύριο στις πέντε όχι συγγνώμη στις έξι και θα φέρω και τα γλυκά εντάξει"
++private val TEST_SAMPLES = mapOf(
++    "en" to "um so I'll come tomorrow at five no sorry at six and uh I'll bring the dessert too okay",
++    "el" to "εεε λοιπόν θα έρθω αύριο στις πέντε όχι συγγνώμη στις έξι και θα φέρω και τα γλυκά εντάξει",
++    "sq" to "ëëë pra do të vij nesër në pesë jo më fal në gjashtë dhe do të sjell edhe ëmbëlsirat mirë",
++    "es" to "eh bueno voy mañana a las cinco no perdón a las seis y este llevo también el postre vale"
++)
++
++/** Language to test with: the keyboard's, or one whose model is installed when there is no general model or sample. */
++private fun testLanguage(context: Context): String {
++    RichInputMethodManager.init(context)  // no-op when the keyboard itself has done it
++    val keyboard = RichInputMethodManager.getInstance().currentSubtypeLocale?.toLanguageTag()
++    val installed = if (LocalLlm.hasModel(context)) emptyList() else LocalLlm.adapterLanguages(context)
++    val lang = keyboard?.let { LocalLlm.langCode(it) }
++    return when {
++        lang in TEST_SAMPLES && (installed.isEmpty() || installed.any { LocalLlm.langCode(it) == lang }) -> keyboard!!
++        else -> installed.firstOrNull { LocalLlm.langCode(it) in TEST_SAMPLES } ?: "en"
++    }
++}
++
++/** Deletes 1 GB or more, so it asks first. */
++@Composable
++private fun RemoveModelsButton() {
++    val context = LocalContext.current
++    var confirm by remember { mutableStateOf(false) }
++    if (confirm) AlertDialog(
++        title = { Text("Remove on-device models?") },
++        text = { Text("Deletes every cleanup model on this phone. You can download them again later.") },
++        onDismissRequest = { confirm = false },
++        confirmButton = {
++            TextButton(onClick = { confirm = false; ModelDownloads.removeCleanupModels(context) }) {
++                Text("Remove", color = MaterialTheme.colorScheme.error)
++            }
++        },
++        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } }
++    )
++    OutlinedButton(enabled = !LocalLlm.importing, onClick = { confirm = true },
++        modifier = Modifier.fillMaxWidth().padding(16.dp, 4.dp)) {
++        Text("Remove on-device models", color = MaterialTheme.colorScheme.error)
++    }
++}
++
++@Composable
++private fun RemoteServerSettings() {
++    SettingTextField("Remote server URL", "http://100.x.y.z:8080 (OpenAI-compatible)", DICTATION_CLEANUP_REMOTE_URL)
++    SettingTextField("API key (optional)", "Leave blank for a trusted tailnet", DICTATION_CLEANUP_REMOTE_KEY)
++    SettingTextField("Model name (optional)", "e.g. home", DICTATION_CLEANUP_REMOTE_MODEL)
++    SettingRadio(
++        title = "Remote timeout",
++        options = listOf(2000, 4000, 8000),
++        optionNames = listOf("2 seconds", "4 seconds", "8 seconds"),
++        setting = useDataStore(DICTATION_CLEANUP_REMOTE_TIMEOUT_MS)
++    )
++}
++
++@Composable
++private fun OnDeviceSettings(importModel: () -> Unit, importError: String?) {
++    val context = LocalContext.current
++    ScreenTitle("On-device model")
++    Text(remember(LocalLlm.revision, LocalLlm.importing) { localStatusText(context) },
++        modifier = Modifier.padding(16.dp, 4.dp), style = MaterialTheme.typography.bodyMedium)
++    if (importError != null) Text(importError, modifier = Modifier.padding(16.dp, 4.dp),
++        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
++    if (!LocalLlm.isSupported()) return
++    CleanupDownloads()
++    DialectChoices(remember(LocalLlm.revision) { LocalLlm.adapterLanguages(context) })
++    OutlinedButton(onClick = importModel, enabled = !LocalLlm.importing,
++        modifier = Modifier.fillMaxWidth().padding(16.dp, 4.dp)) { Text("Import on-device model (.gguf)") }
++}
++
++@Composable
++private fun TestSection() {
++    val context = LocalContext.current
++    val scope = rememberCoroutineScope()
++    var output by remember { mutableStateOf("") }
++    var running by remember { mutableStateOf(false) }
++    val language = remember(LocalLlm.revision) { testLanguage(context) }
++    ScreenTitle("Test")
++    Button(enabled = !running, onClick = {
++        output = "Running…"
++        running = true
++        scope.launch {
++            val r = try {
++                DictationCleanup.clean(context, TEST_SAMPLES.getValue(LocalLlm.langCode(language)), language)
++            } finally { running = false }
++            output = "Source: ${r.source}, ${r.millis} ms\n${r.text}" +
++                (if (r.errors.isNotEmpty()) "\n\n" + r.errors.joinToString("\n") else "")
++        }
++    }, modifier = Modifier.fillMaxWidth().padding(16.dp, 4.dp)) { Text("Test with a sample in ${CleanupPrompts.languageName(language)}") }
++    if (output.isNotEmpty()) {
++        Text(output, modifier = Modifier.padding(16.dp, 8.dp), style = MaterialTheme.typography.bodyMedium)
++    }
++}
+ 
+ @Composable
+ fun DictationCleanupScreen(navController: NavHostController = rememberNavController()) {
+     val context = LocalContext.current
+     val scope = rememberCoroutineScope()
+-    val testOutput = remember { mutableStateOf("") }
++    var importError by remember { mutableStateOf<String?>(null) }
++    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
++        if (uri != null) {
++            importError = null
++            scope.launch {
++                LocalLlm.import(context, uri).onFailure { importError = "Import failed. " + downloadErrorText(context, it) }
++            }
++        }
++    }
++    val enabled = useDataStore(DICTATION_CLEANUP_ENABLED).value
++    val strategy = useDataStore(DICTATION_CLEANUP_STRATEGY).value
++    val url = useDataStore(DICTATION_CLEANUP_REMOTE_URL).value
++    val usesRemote = strategy != CleanupStrategy.LOCAL
++    val usesLocal = strategy != CleanupStrategy.REMOTE
++    val localUsable = remember(LocalLlm.revision) { LocalLlm.isSupported() && LocalLlm.hasAnyModel(context) }
++    val hasFiles = remember(LocalLlm.revision) { LocalLlm.hasAnyFiles(context) }
+ 
+     ScrollableList {
+         ScreenTitle(stringResource(R.string.dictation_cleanup_title), showBack = true, navController)
+@@ -72,69 +189,33 @@ fun DictationCleanupScreen(navController: NavHostController = rememberNavControl
+             subtitle = stringResource(R.string.dictation_cleanup_subtitle),
+             setting = DICTATION_CLEANUP_ENABLED
+         )
+-        SettingRadio(
+-            title = "Mode",
+-            options = listOf(CleanupMode.LIGHT, CleanupMode.RAMBLER),
+-            optionNames = listOf("Light: punctuation, fillers, self-corrections", "Rambler: rewrite into a short, clear message"),
+-            setting = useDataStore(DICTATION_CLEANUP_MODE)
+-        )
+-        SettingRadio(
+-            title = "Where to run",
+-            options = listOf(CleanupStrategy.RACE, CleanupStrategy.FASTEST, CleanupStrategy.REMOTE, CleanupStrategy.LOCAL),
+-            optionNames = listOf(
+-                "Remote + local in parallel, prefer remote",
+-                "Remote + local in parallel, fastest wins",
+-                "Remote only",
+-                "Local only"
+-            ),
+-            setting = useDataStore(DICTATION_CLEANUP_STRATEGY)
+-        )
+-        SettingTextField("Remote server URL", "http://100.x.y.z:8080  (OpenAI-compatible)", DICTATION_CLEANUP_REMOTE_URL)
+-        SettingTextField("API key (optional)", "leave blank for a trusted tailnet", DICTATION_CLEANUP_REMOTE_KEY)
+-        SettingTextField("Model name (optional)", "e.g. home", DICTATION_CLEANUP_REMOTE_MODEL)
+-        SettingRadio(
+-            title = "Remote timeout",
+-            options = listOf(2000, 4000, 8000),
+-            optionNames = listOf("2 seconds", "4 seconds", "8 seconds"),
+-            setting = useDataStore(DICTATION_CLEANUP_REMOTE_TIMEOUT_MS)
+-        )
+-
+-        ScreenTitle("On-device model")
+-        val localStatus = remember { mutableStateOf(localStatusText(context)) }
+-        val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+-            if (uri != null) {
+-                localStatus.value = "importing…"
+-                scope.launch {
+-                    val r = LocalLlm.import(context, uri)
+-                    LocalCleanupModel.ensureRegistered(context)
+-                    localStatus.value = r.fold({ "imported (${it / 1_000_000} MB). " + localStatusText(context) }, { "import failed: ${it.message}" })
+-                }
+-            }
+-        }
+-        Text(localStatus.value, modifier = Modifier.padding(16.dp, 4.dp), style = MaterialTheme.typography.bodyMedium)
+-        Button(onClick = { importer.launch(arrayOf("*/*")) }, enabled = LocalLlm.isSupported(),
+-            modifier = Modifier.fillMaxWidth().padding(16.dp, 4.dp)) { Text("Import on-device model (.gguf)") }
+-        org.futo.inputmethod.latin.uix.downloads.CleanupModelDownload(LocalLlm.isSupported()) { localStatus.value = localStatusText(context) }
+-        org.futo.inputmethod.latin.uix.downloads.CleanupAdapterDownloads(LocalLlm.isSupported()) { localStatus.value = localStatusText(context) }
+-        DialectChoices(remember(localStatus.value) { LocalLlm.adapterLanguages(context) })
+-        if (LocalLlm.hasAnyModel(context)) {
+-            Button(onClick = {
+-                scope.launch { LocalLlm.remove(context); LocalCleanupModel.ensureRegistered(context); localStatus.value = localStatusText(context) }
+-            }, modifier = Modifier.fillMaxWidth().padding(16.dp, 4.dp)) { Text("Remove on-device models") }
+-        }
+-
+-        ScreenTitle("Test")
+-        Button(onClick = {
+-            testOutput.value = "running…"
+-            scope.launch {
+-                val r = DictationCleanup.clean(context, TEST_SAMPLE, "el")
+-                testOutput.value = "source: ${r.source}, ${r.millis} ms\n${r.text}" +
+-                    (if (r.errors.isNotEmpty()) "\n\n" + r.errors.joinToString("\n") else "")
++        if (enabled) {
++            if (!(usesRemote && url.isNotBlank()) && !(usesLocal && localUsable)) {
++                Text(stringResource(R.string.dictation_cleanup_not_set_up), modifier = Modifier.padding(16.dp, 4.dp),
++                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+             }
+-        }, modifier = Modifier.fillMaxWidth().padding(16.dp, 4.dp)) { Text("Test with a Greek sample") }
+-        if (testOutput.value.isNotEmpty()) {
+-            Text(testOutput.value, modifier = Modifier.padding(16.dp, 8.dp), style = MaterialTheme.typography.bodyMedium)
++            SettingRadio(
++                title = "Mode",
++                options = listOf(CleanupMode.LIGHT, CleanupMode.RAMBLER),
++                optionNames = listOf("Light: punctuation, fillers, self-corrections", "Rambler: rewrite into a short, clear message"),
++                setting = useDataStore(DICTATION_CLEANUP_MODE)
++            )
++            SettingRadio(
++                title = "Where to run",
++                options = listOf(CleanupStrategy.RACE, CleanupStrategy.FASTEST, CleanupStrategy.REMOTE, CleanupStrategy.LOCAL),
++                optionNames = listOf(
++                    "Remote + local in parallel, prefer remote",
++                    "Remote + local in parallel, fastest wins",
++                    "Remote only",
++                    "Local only"
++                ),
++                setting = useDataStore(DICTATION_CLEANUP_STRATEGY)
++            )
++            if (usesRemote) RemoteServerSettings()
++            if (usesLocal) OnDeviceSettings({ importer.launch(arrayOf("*/*")) }, importError)
+         }
++        if (hasFiles) RemoveModelsButton()  // also when off or remote only, to get the space back
++        if (enabled) TestSection()
+         BottomSpacer()
+     }
+ }
+diff --git a/java/src/org/futo/inputmethod/latin/uix/cleanup/LocalLlm.kt b/java/src/org/futo/inputmethod/latin/uix/cleanup/LocalLlm.kt
+index 0dff0ca88..a12da0bc2 100644
+--- a/java/src/org/futo/inputmethod/latin/uix/cleanup/LocalLlm.kt
++++ b/java/src/org/futo/inputmethod/latin/uix/cleanup/LocalLlm.kt
+@@ -3,14 +3,33 @@ package org.futo.inputmethod.latin.uix.cleanup
+ import android.content.Context
+ import android.content.res.Resources
+ import android.net.Uri
++import android.os.Build
++import android.os.Process
+ import android.util.Log
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableIntStateOf
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.setValue
+ import androidx.datastore.preferences.core.stringPreferencesKey
+ import kotlinx.coroutines.CoroutineDispatcher
++import kotlinx.coroutines.CoroutineScope
++import kotlinx.coroutines.CoroutineStart
+ import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.Job
++import kotlinx.coroutines.SupervisorJob
+ import kotlinx.coroutines.asCoroutineDispatcher
++import kotlinx.coroutines.async
++import kotlinx.coroutines.awaitCancellation
++import kotlinx.coroutines.coroutineScope
++import kotlinx.coroutines.delay
++import kotlinx.coroutines.launch
+ import kotlinx.coroutines.withContext
+ import org.futo.inputmethod.latin.uix.getSetting
++import java.io.DataInputStream
++import java.io.EOFException
+ import java.io.File
++import java.io.IOException
++import java.nio.ByteBuffer
+ import java.util.concurrent.Executors
+ 
+ /**
+@@ -22,23 +41,56 @@ import java.util.concurrent.Executors
+  */
+ object LocalLlm {
+     private const val TAG = "LocalLlm"
+-    private val available: Boolean = try {
++    private const val IDLE_RELEASE_MS = 120_000L
++
++    /**
++     * The library is built for CPUs with these features (native/llmcleanup/CMakeLists.txt); on any other it would crash
++     * the keyboard with an illegal instruction, so it isn't even loaded there.
++     */
++    private fun cpuSupported(): Boolean = try {
++        val features = File("/proc/cpuinfo").readLines()
++            .filter { it.startsWith("Features") || it.startsWith("flags") }
++            .map { it.substringAfter(':').trim().split(' ').toSet() }
++        val needed = if (Build.SUPPORTED_64_BIT_ABIS.firstOrNull() == "x86_64") setOf("sse4_2", "avx", "avx2", "bmi2", "fma", "f16c")
++            else setOf("asimddp", "asimdhp", "fphp")
++        features.isNotEmpty() && features.all { it.containsAll(needed) }  // every core: threads can run on any of them
++    } catch (e: Exception) {
++        Log.w(TAG, "could not read the CPU features: ${e.message}"); false
++    }
++
++    // The library and the thread are lazy: the memory callbacks reach this object even if cleanup is never used
++    private val available: Boolean by lazy { Process.is64Bit() && cpuSupported() && try {
+         System.loadLibrary("llmcleanup"); true
+     } catch (e: Throwable) {
+         Log.w(TAG, "libllmcleanup not available on this device/ABI: ${e.message}"); false
+-    }
++    } }
+ 
+     @JvmStatic private external fun nativeLoad(path: String, threads: Int): Long
+-    @JvmStatic private external fun nativeGenerate(handle: Long, prompt: String, maxTokens: Int): String?
+-    @JvmStatic private external fun nativeSetAdapter(handle: Long, path: String?): Boolean
++    @JvmStatic private external fun nativeGenerate(handle: Long, adapterPath: String?, prompt: String, maxTokens: Int, cancelFlag: ByteBuffer): String?
+     @JvmStatic private external fun nativeFree(handle: Long)
+ 
++    /** For work that must finish even if the screen or voice window that started it is closed. */
++    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
++
+     /** All native calls run on one background thread, so the model is never used concurrently. */
+-    private val thread: CoroutineDispatcher = Executors.newSingleThreadExecutor { r ->
+-        Thread(r, "llm-cleanup").apply { priority = Thread.NORM_PRIORITY - 1 }
+-    }.asCoroutineDispatcher()
++    private val thread: CoroutineDispatcher by lazy {
++        Executors.newSingleThreadExecutor { r ->
++            Thread(r, "llm-cleanup").apply { priority = Thread.NORM_PRIORITY - 1 }
++        }.asCoroutineDispatcher()
++    }
+     private var handle = 0L
++    /** True from just before a load until [free]; readable from any thread, unlike [handle]. */
++    @Volatile private var inMemory = false
+     private var loadedPath: String? = null
++    private var idleRelease: Job? = null
++
++    /** Changes whenever the model files do; Compose state that everything showing them reads. */
++    var revision by mutableIntStateOf(0)
++        private set
++
++    /** True while an import copies its file; Compose state too. */
++    var importing by mutableStateOf(false)
++        private set
+ 
+     private fun dir(context: Context) = File(context.filesDir, "cleanup-models")
+     fun modelFile(context: Context) = File(dir(context), "cleanup.gguf")
+@@ -51,7 +103,7 @@ object LocalLlm {
+         .firstOrNull { (it.length == 2 && it.all(Char::isLetter)) || (it.length == 3 && it.all(Char::isDigit)) }?.uppercase()
+     /** Adapter file tag: "es_MX" -> "es-MX", "el-GR" -> "el-GR", "el" -> "el" (script subtags are dropped). */
+     fun adapterTag(locale: String) = langCode(locale) + (regionCode(locale)?.let { "-$it" } ?: "")
+-    /** Per-language setting: the dialect ("MX") whose adapter to use when the keyboard's locale has none; "" = automatic. */
++    /** Per-language setting: the dialect ("MX") whose adapter to use; "" = automatic, from the keyboard's locale. */
+     fun dialectKey(lang: String) = stringPreferencesKey("dictation_cleanup_dialect_${langCode(lang)}")
+     fun isSupported() = available
+     private fun File.present() = exists() && length() > 0
+@@ -65,11 +117,13 @@ object LocalLlm {
+         }?.sorted() ?: emptyList()
+     /** Whether any cleanup can run on the device (merged model, or base + at least one adapter). */
+     fun hasAnyModel(context: Context) = hasModel(context) || adapterLanguages(context).isNotEmpty()
++    /** Whether anything is stored, usable or not (e.g. the shared base without a language yet), so it can be removed. */
++    fun hasAnyFiles(context: Context) = dir(context).listFiles()?.any { it.present() } == true
+ 
+     /**
+-     * Adapter for a dictation locale ("es-MX", "es-419", "es"), first installed of: the locale's own dialect, the
+-     * dialect chosen in settings, (if none chosen) the system locale's dialect, the plain language, any other
+-     * installed dialect of the language.
++     * Adapter for a dictation locale ("es-MX", "es-419", "es"), first installed of: the dialect chosen in settings, the
++     * locale's own dialect, (if none chosen) the system locale's dialect, the plain language, any other installed
++     * dialect of the language.
+      */
+     fun adapterFor(context: Context, language: String?): File? {
+         if (language.isNullOrBlank() || !baseFile(context).present()) return null
+@@ -77,7 +131,7 @@ object LocalLlm {
+         val chosen = context.getSetting(dialectKey(lang), "").ifBlank { null }
+         val system = Resources.getSystem().configuration.locales[0]
+             .takeIf { it.language == lang }?.country?.ifBlank { null }
+-        val tags = listOfNotNull(regionCode(language), chosen ?: system).map { "$lang-$it" } + lang
++        val tags = listOfNotNull(chosen, regionCode(language), system.takeIf { chosen == null }).map { "$lang-$it" } + lang
+         return tags.map { adapterFile(context, it) }.firstOrNull { it.present() }
+             ?: adapterLanguages(context).firstOrNull { langCode(it) == lang }?.let { adapterFile(context, it) }
+     }
+@@ -92,53 +146,128 @@ object LocalLlm {
+         }
+     }
+ 
+-    /** Moves a downloaded, verified file into place (the loaded model is released first). */
+-    suspend fun installFile(file: File, dst: File) {
+-        release()
+-        withContext(Dispatchers.IO) {
+-            dst.parentFile?.mkdirs()
+-            if (!file.renameTo(dst)) { file.copyTo(dst, overwrite = true) }
++    /**
++     * Moves a complete file into place in one step: the previous file stays usable until then and survives any failure
++     * (e.g. a full disk). Copies next to the destination first when it is on another file system.
++     */
++    fun publish(file: File, dst: File) {
++        dst.parentFile?.mkdirs()
++        if (file.renameTo(dst)) return
++        val staged = File(dst.parentFile, dst.name + ".part")
++        try {
++            file.copyTo(staged, overwrite = true)
++            if (staged.length() != file.length() || !staged.renameTo(dst)) throw IOException("could not save ${dst.name}")
++        } finally {
++            staged.delete()
++        }
++    }
++
++    /** Installs a complete, verified file. On the model's thread, so nothing can load the old one in between. */
++    suspend fun installFile(context: Context, file: File, dst: File) {
++        withContext(thread) {
++            free()
++            publish(file, dst)
+         }
++        filesChanged(context)
+     }
+ 
+-    suspend fun import(context: Context, uri: Uri): Result<Long> = withContext(Dispatchers.IO) {
+-        runCatching {
+-            val dst = modelFile(context); dst.parentFile?.mkdirs()
++    private suspend fun filesChanged(context: Context) {
++        LocalCleanupModel.ensureRegistered(context)
++        withContext(Dispatchers.Main) { revision++ }
++    }
++
++    /** Imports the merged model. Goes on if the caller is cancelled (leaving the screen), so the copy isn't wasted. */
++    suspend fun import(context: Context, uri: Uri): Result<Long> {
++        val app = context.applicationContext
++        if (importing) return Result.failure(IllegalStateException("another import is still running"))
++        importing = true
++        return scope.async {
++            val dst = modelFile(app)
+             val tmp = File(dst.parentFile, "cleanup.gguf.part")
+-            context.contentResolver.openInputStream(uri)!!.use { input ->
+-                val magic = ByteArray(4); input.read(magic)
+-                require(String(magic, Charsets.US_ASCII) == "GGUF") { "not a GGUF model file" }
+-                tmp.outputStream().use { it.write(magic); input.copyTo(it, 1 shl 20) }
++            try {
++                runCatching {
++                    dst.parentFile?.mkdirs()
++                    (app.contentResolver.openInputStream(uri) ?: throw IOException("could not open the file")).use { input ->
++                        val magic = ByteArray(4)
++                        val complete = try { DataInputStream(input).readFully(magic); true } catch (e: EOFException) { false }
++                        require(complete && String(magic, Charsets.US_ASCII) == "GGUF") { "not a GGUF model file" }
++                        tmp.outputStream().use { it.write(magic); input.copyTo(it, 1 shl 20) }
++                    }
++                    checkLoads(tmp)
++                    installFile(app, tmp, dst)
++                    dst.length()
++                }
++            } finally {
++                tmp.delete()
++                importing = false
+             }
+-            release()
+-            if (!tmp.renameTo(dst)) { dst.delete(); tmp.renameTo(dst) }
+-            dst.length()
+-        }
++        }.await()
++    }
++
++    /** A file cut off by a broken download starts like a good one: only one that really loads may replace the model. */
++    private suspend fun checkLoads(file: File) = withContext(thread) {
++        check(available) { "on-device runtime not available" }
++        free()  // not two models in memory
++        val h = nativeLoad(file.path, 2)
++        require(h != 0L) { "the model does not load" }
++        nativeFree(h)
+     }
+ 
+     /** Removes every on-device cleanup model: the merged model and the per-language base + adapters. */
+     suspend fun remove(context: Context) {
+-        release()
+-        withContext(Dispatchers.IO) { dir(context).listFiles()?.filter { it.name.endsWith(".gguf") }?.forEach { it.delete() } }
++        withContext(thread) {
++            free()
++            dir(context).listFiles()?.forEach { it.delete() }
++        }
++        filesChanged(context)
+     }
+ 
+-    suspend fun release() = withContext(thread) {
++    suspend fun release() = withContext(thread) { free() }
++
++    /** Only on [thread]. */
++    private fun free() {
+         if (handle != 0L) { nativeFree(handle); handle = 0L; loadedPath = null }
++        inMemory = false
+     }
+ 
+-    /** Loads the model on first use (about a second), then keeps it resident while the keyboard process lives. */
+-    suspend fun generate(context: Context, prompt: String, maxTokens: Int, language: String?): String = withContext(thread) {
++    /**
++     * Frees the model, if there is one in memory, when the system is short on it or the keyboard is shut down. Returns
++     * at once; the model goes after a running cleanup.
++     */
++    fun releaseSoon() { if (inMemory) scope.launch { release() } }
++
++    /**
++     * Loads the model on first use (about a second) and keeps it for [IDLE_RELEASE_MS] after the last one.
++     * Cancelling the caller stops the generation at the next step.
++     */
++    suspend fun generate(context: Context, prompt: String, maxTokens: Int, language: String?): String = coroutineScope {
+         check(available) { "on-device runtime not available" }
+-        val (f, adapter) = filesFor(context, language) ?: error("no on-device model for ${language ?: "this language"}")
+-        if (handle == 0L || loadedPath != f.path) {
+-            if (handle != 0L) nativeFree(handle)
+-            val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
+-            handle = nativeLoad(f.path, threads)
+-            check(handle != 0L) { "could not load ${f.name}" }
+-            loadedPath = f.path
++        val cancelFlag = ByteBuffer.allocateDirect(4)
++        val canceller = launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
++            try { awaitCancellation() } finally { cancelFlag.putInt(0, 1) }
++        }
++        try {
++            withContext(thread) {
++                idleRelease?.cancel()
++                try {
++                    val (f, adapter) = filesFor(context, language) ?: error("no on-device model for ${language ?: "this language"}")
++                    if (handle == 0L || loadedPath != f.path) {
++                        free()
++                        val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
++                        inMemory = true
++                        handle = nativeLoad(f.path, threads)
++                        check(handle != 0L) { "could not load ${f.name}" }
++                        loadedPath = f.path
++                    }
++                    nativeGenerate(handle, adapter?.path, prompt, maxTokens, cancelFlag)
++                        ?: error("no complete result (cancelled, or the text is too long)")
++                } finally {
++                    idleRelease = scope.launch { delay(IDLE_RELEASE_MS); release() }
++                }
++            }
++        } finally {
++            canceller.cancel()
+         }
+-        check(nativeSetAdapter(handle, adapter?.path)) { "could not load ${adapter?.name}" }
+-        nativeGenerate(handle, prompt, maxTokens) ?: error("generation failed")
+     }
+ }
+ 
+@@ -156,7 +285,7 @@ class LocalCleanupModel(private val context: Context) : CleanupBackend {
+     override suspend fun clean(text: String, mode: String, language: String?): String {
+         val prompt = "<|im_start|>system\n${systemPrompt(mode, language)}<|im_end|>\n" +
+             "<|im_start|>user\n$text<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+-        return LocalLlm.generate(context, prompt, (text.length * 0.8).toInt() + 40, language).trim()
++        return LocalLlm.generate(context, prompt, text.length + 40, language).trim()
+     }
+ 
+     companion object {
+diff --git a/java/src/org/futo/inputmethod/latin/uix/downloads/ModelDownloads.kt b/java/src/org/futo/inputmethod/latin/uix/downloads/ModelDownloads.kt
+index b99a48359..cc58c55e6 100644
+--- a/java/src/org/futo/inputmethod/latin/uix/downloads/ModelDownloads.kt
++++ b/java/src/org/futo/inputmethod/latin/uix/downloads/ModelDownloads.kt
+@@ -5,9 +5,19 @@ import androidx.compose.ui.graphics.Color
+ import android.widget.Toast
+ import android.content.Context
+ import android.net.ConnectivityManager
+-import android.net.Uri
++import android.system.ErrnoException
++import android.system.OsConstants
+ import android.util.Log
+ import androidx.compose.foundation.clickable
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.foundation.selection.selectable
++import androidx.compose.foundation.selection.selectableGroup
++import androidx.compose.foundation.layout.ExperimentalLayoutApi
++import androidx.compose.foundation.layout.FlowRow
++import androidx.compose.foundation.layout.heightIn
++import androidx.compose.foundation.layout.wrapContentHeight
++import androidx.compose.ui.semantics.Role
+ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.Spacer
+@@ -45,10 +55,13 @@ import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.CoroutineScope
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.Job
++import kotlinx.coroutines.NonCancellable
+ import kotlinx.coroutines.SupervisorJob
+ import kotlinx.coroutines.currentCoroutineContext
+ import kotlinx.coroutines.ensureActive
+-import kotlinx.coroutines.isActive
++import kotlinx.coroutines.flow.first
++import kotlinx.coroutines.job
++import kotlinx.coroutines.joinAll
+ import kotlinx.coroutines.launch
+ import kotlinx.coroutines.runBlocking
+ import org.futo.inputmethod.engine.GlobalIMEMessage
+@@ -56,10 +69,10 @@ import org.futo.inputmethod.engine.IMEMessage
+ import org.futo.inputmethod.latin.R
+ import org.futo.inputmethod.latin.uix.FileKind
+ import org.futo.inputmethod.latin.uix.cleanup.CleanupPrompts
+-import org.futo.inputmethod.latin.uix.cleanup.LocalCleanupModel
+ import org.futo.inputmethod.latin.uix.cleanup.LocalLlm
+ import org.futo.inputmethod.latin.uix.determineFileKind
+ import org.futo.inputmethod.latin.uix.extension
++import org.futo.inputmethod.latin.uix.dataStore
+ import org.futo.inputmethod.latin.uix.getSetting
+ import org.futo.inputmethod.latin.uix.icon
+ import org.futo.inputmethod.latin.uix.kindTitle
+@@ -71,10 +84,17 @@ import org.futo.inputmethod.latin.uix.theme.Typography
+ import org.futo.inputmethod.latin.xlm.ModelPaths
+ import org.futo.inputmethod.updates.openURI
+ import org.json.JSONObject
++import java.io.EOFException
+ import java.io.File
++import java.io.IOException
+ import java.net.HttpURLConnection
++import java.net.ProtocolException
++import java.net.SocketException
++import java.net.SocketTimeoutException
+ import java.net.URL
++import java.net.UnknownHostException
+ import java.security.MessageDigest
++import javax.net.ssl.SSLException
+ 
+ /*
+  * Model downloads: a manifest (models/index.json in the Polyglot repo) lists ready-made models per language.
+@@ -89,12 +109,14 @@ class ModelEntry(
+     val id: String, val kind: String, val locale: String, val title: String, val description: String,
+     val version: Int, val license: String, val infoUrl: String, val variants: List<ModelVariant>, val defaultVariant: Int
+ ) {
+-    val fileKind: FileKind? get() = when (kind) {
+-        "typing" -> FileKind.Transformer
+-        "voice" -> FileKind.VoiceInput
+-        "dictionary" -> FileKind.Dictionary
+-        else -> null
+-    }
++    val fileKind: FileKind? get() = fileKindOf(kind)
++}
++
++private fun fileKindOf(kind: String): FileKind? = when (kind) {
++    "typing" -> FileKind.Transformer
++    "voice" -> FileKind.VoiceInput
++    "dictionary" -> FileKind.Dictionary
++    else -> null
+ }
+ 
+ data class DownloadTask(val entryId: String, val bytes: Long, val total: Long, val installing: Boolean = false, val error: String? = null)
+@@ -105,8 +127,46 @@ fun formatModelSize(bytes: Long): String = when {
+     else -> "%.1f MB".format(bytes / 1048576.0)
+ }
+ 
++/** What went wrong and what to do about it, in plain words. */
++fun downloadErrorText(context: Context, e: Throwable): String {
++    val causes = generateSequence(e) { it.cause }.take(5).toList()
++    val res = when {
++        e is NotEnoughSpace || causes.any { it is ErrnoException && it.errno == OsConstants.ENOSPC } -> R.string.model_downloads_error_space
++        e is HttpError -> return context.getString(R.string.model_downloads_error_server, e.code)
++        e is DamagedFile -> R.string.model_downloads_error_damaged
++        e is IllegalArgumentException -> R.string.model_downloads_error_file_type
++        e is UnknownHostException || e is SocketException || e is SocketTimeoutException || e is SSLException ||
++            e is EOFException || e is ProtocolException -> R.string.model_downloads_error_network
++        else -> return e.message ?: e.javaClass.simpleName
++    }
++    return context.getString(res)
++}
++private class NotEnoughSpace : IOException("not enough free storage")
++private class DamagedFile(message: String) : IOException(message)
++private class HttpError(val code: Int) : IOException("HTTP $code")
++
+ object ModelDownloads {
+     private const val TAG = "ModelDownloads"
++    private const val INSTALLED_PREFIX = "model_download_"
++    private const val SPARE_BYTES = 50L shl 20
++    /** SHA-256 of everything published while builds with the older records were current, see [checkOldRecords]. */
++    private val OLD_DOWNLOADS = mapOf(
++        "cleanup-adapter-el@1@" to "1588d35d0a4c36e018c154d68e391d284bec204390aedad51d22ac1efcab7ed2",
++        "cleanup-adapter-en@1@" to "1c0985f134b067797f26310e7c2a1759ee31a0addf0df191dfca7bd99c54d187",
++        "cleanup-adapter-es@1@" to "4ad00f734e9a80f070ed63f6ea9d7685dccc70bee6337404434a7dbb2bd5118d",
++        "cleanup-adapter-sq@1@" to "380ec3ead09ffa52e2303b6aa8047aaf128a84f054ff250d912c74ce95a78c0e",
++        "cleanup-base@1@" to "d999594c4b1e29300a6eabd08baad9caf23d2bc7829d6b37a07cab0cc96cdab9",
++        "cleanup@1@" to "3ebd17023804d8de4249a0983a8b3db4ddc49b30a780ec832e6d0d8443676369",
++        "dictionary-el@1@" to "19f4f8ab74a3a19713d4d650b541cec11767ad4a4ae88baf75cb6514e3e9626e",
++        "dictionary-sq@1@" to "3674818631bc1439044ccd99e16eff41120a129e24795d36a1b6786047b7f9f6",
++        "typing-el@1@" to "5b4ccc0fe21a5f920b8198d04222cb21b435b56b9547fd8a716aca0d8b5d9ce5",
++        "typing-sq@1@" to "1a9ad13033c1a4cb7e9ae71d65865267621bd3932c16a6028cb9088d49947abe",
++        "typing-sq@2@" to "46a264d4cb418e8ffeff03d478326a231ce4d0199fc8c921f9ac769a6bc8a13b",
++        "voice-el@1@base" to "3507a83e5221ae2ae33143f4c24b2ced4d6428981f43aff95e069e62a5b9459b",
++        "voice-el@1@small" to "415e7da71f8ebea62a319beeaacfde75c2285f8b52d28cc3652de7cb475b1d31",
++        "voice-el@1@tiny" to "9861d703fec4dcea55703ddbba5a8523d327c26b665ae32b603c21eb6a152f86",
++        "voice-sq@1@" to "2011e011dffb0efb58799bfaf30fbada789063560e4d661db9e9e8760da03564"
++    )
+     const val KIND_CLEANUP = "cleanup"
+     const val KIND_CLEANUP_BASE = "cleanup-base"
+     const val KIND_CLEANUP_ADAPTER = "cleanup-adapter"
+@@ -118,6 +178,9 @@ object ModelDownloads {
+         private set
+     private var indexJob: Job? = null
+     private var indexFetchedAt = 0L
++    /** The list could not be fetched and none is cached: the screens then offer to try again. */
++    var indexFailed by mutableStateOf(false)
++        private set
+ 
+     /** Bumped after every install: the Languages screen reads it so its model rows show the newly active model. */
+     var revision by mutableIntStateOf(0)
+@@ -126,6 +189,10 @@ object ModelDownloads {
+     /** Download state per slot (kind + language), kept here so it survives rotation and leaving the screen. */
+     val tasks = mutableStateMapOf<String, DownloadTask>()
+     private val jobs = HashMap<String, Job>()
++    /** Slots whose file is being put in place: too late to cancel. Guarded by [jobs]. */
++    private val installing = HashSet<String>()
++    private val processStart = System.currentTimeMillis()
++    private val cleanedUp = java.util.concurrent.atomic.AtomicBoolean(false)
+     private val conns = java.util.concurrent.ConcurrentHashMap<String, HttpURLConnection>()
+ 
+     fun slot(entry: ModelEntry, localeKey: String) = when {
+@@ -133,7 +200,7 @@ object ModelDownloads {
+         entry.fileKind == null -> entry.kind
+         else -> "${entry.kind}_$localeKey"
+     }
+-    fun installedKey(slot: String) = stringPreferencesKey("model_download_$slot")
++    fun installedKey(slot: String) = stringPreferencesKey(INSTALLED_PREFIX + slot)
+ 
+     /** File name used by ImportResourceActivity.applySetting for this kind and language. */
+     fun outputFileName(kind: FileKind, localeKey: String) =
+@@ -150,14 +217,89 @@ object ModelDownloads {
+         }
+     }
+ 
+-    /** Loads the cached manifest, then fetches the current one (at most once a minute). */
+-    fun refreshIndex(context: Context) {
++    /** What a finished download records: "id@version@variant@size:time of the installed file". */
++    private fun installedValue(entry: ModelEntry, variant: ModelVariant, file: File) =
++        "${entry.id}@${entry.version}@${variant.name}@${stamp(file)}"
++    private fun stamp(file: File) = "${file.length()}:${file.lastModified()}"
++
++    class Installed(val version: Int, val variant: String)
++
++    /**
++     * The version of [entry] in [file], or null if the file is missing or is no longer the one that was downloaded: a
++     * manual import has the same name, so its size and time are compared. Records without them (older builds) don't
++     * count until [checkOldRecords] has been through them.
++     */
++    fun installed(value: String, entry: ModelEntry, file: File?): Installed? {
++        val parts = value.split("@")
++        if (parts.size < 4 || parts[0] != entry.id || file == null || !file.exists()) return null
++        val version = parts[1].toIntOrNull() ?: return null
++        return if (parts[3] == stamp(file)) Installed(version, parts[2]) else null
++    }
++
++    /**
++     * Older builds recorded "id@version@variant" only, which a manual import later left as it was. Completes the record
++     * if the file's checksum shows that it still is that download, and clears it if not.
++     * @param saved the last list this phone fetched: has the checksums of models published after this build was made
++     */
++    private suspend fun checkOldRecords(context: Context, saved: List<ModelEntry>) {
++        for ((key, value) in context.dataStore.data.first().asMap()) {
++            val slot = key.name.removePrefix(INSTALLED_PREFIX).takeIf { it != key.name } ?: continue
++            if (value !is String || value.split("@").size != 3) continue
++            val published = OLD_DOWNLOADS[value] ?: saved.firstNotNullOfOrNull { e ->
++                e.variants.firstOrNull { "${e.id}@${e.version}@${it.name}" == value }?.sha256
++            }
++            val kind = slot.substringBefore('_')
++            val locale = slot.substringAfter('_', "")
++            val file = fileKindOf(kind)?.let { fileInUse(context, it, locale) } ?: cleanupFile(context, kind, locale)
++            // written down before reading the file, so it won't match one that replaces it meanwhile
++            val complete = file?.takeIf { it.exists() }?.let { "$value@${stamp(it)}" } ?: ""
++            val same = complete.isNotEmpty() && published != null && sha256(file!!).equals(published, ignoreCase = true)
++            if (context.getSetting(installedKey(slot), "") == value) {  // no download has recorded a new one meanwhile
++                context.setSetting(installedKey(slot), if (same) complete else "")
++            }
++        }
++    }
++
++    private fun sha256(file: File): String {
++        val md = MessageDigest.getInstance("SHA-256")
++        file.inputStream().use { input ->
++            val buf = ByteArray(1 shl 16)
++            while (true) { val r = input.read(buf); if (r < 0) break; md.update(buf, 0, r) }
++        }
++        return hex(md)
++    }
++    private fun hex(md: MessageDigest) = md.digest().joinToString("") { "%02x".format(it) }
++
++    /** Where [LocalLlm] keeps a cleanup model; null for the other kinds. */
++    private fun cleanupFile(context: Context, kind: String, locale: String): File? = when (kind) {
++        KIND_CLEANUP_BASE -> LocalLlm.baseFile(context)
++        KIND_CLEANUP_ADAPTER -> LocalLlm.adapterFile(context, locale)
++        KIND_CLEANUP -> LocalLlm.modelFile(context)
++        else -> null
++    }
++
++    /** The file a language uses now for this kind, if it is the one downloads install to. */
++    fun fileInUse(context: Context, kind: FileKind, localeKey: String): File? =
++        if (isInUse(context, kind, localeKey)) installedFile(context, kind, localeKey) else null
++
++    private fun installedFile(context: Context, kind: FileKind, localeKey: String): File =
++        File(if (kind == FileKind.Transformer) ModelPaths.getModelDirectory(context)
++            else context.getExternalFilesDir(null) ?: throw IOException("the phone's storage isn't available right now"),
++            outputFileName(kind, localeKey))
++
++    /** Loads the cached manifest, then fetches the current one (at most once a minute; [force] = the user asked). */
++    fun refreshIndex(context: Context, force: Boolean = false) {
+         val app = context.applicationContext
+-        if (indexJob?.isActive == true || System.currentTimeMillis() - indexFetchedAt < 60_000) return
++        if (indexJob?.isActive == true || (!force && System.currentTimeMillis() - indexFetchedAt < 60_000)) return
+         indexFetchedAt = System.currentTimeMillis()
++        indexFailed = false
+         indexJob = scope.launch {
+             val cache = File(app.filesDir, "model-index.json")
+-            if (entries.isEmpty() && cache.exists()) runCatching { entries = parseIndex(cache.readText()) }
++            val saved = runCatching { parseIndex(cache.readText()) }.getOrDefault(emptyList())  // none yet, or damaged
++            // Before the list is shown, or it would offer files again that are only waiting for this check. Reads those
++            // files once after the update from an older build, and finds nothing to do from then on.
++            try { checkOldRecords(app, saved) } catch (e: Exception) { Log.w(TAG, "could not check older downloads", e) }
++            if (entries.isEmpty()) entries = saved
+             try {
+                 val conn = open(INDEX_URL)
+                 val text = try { conn.inputStream.bufferedReader().use { it.readText() } } finally { conn.disconnect() }
+@@ -165,6 +307,8 @@ object ModelDownloads {
+                 File(app.filesDir, "model-index.json.tmp").apply { writeText(text); renameTo(cache) }
+             } catch (e: Exception) {
+                 Log.w(TAG, "could not fetch the model list: ${e.message}")
++                indexFailed = entries.isEmpty()
++                indexFetchedAt = 0L  // opening the screen again retries at once
+             }
+         }
+     }
+@@ -186,14 +330,14 @@ object ModelDownloads {
+                 ModelEntry(
+                     o.getString("id"), o.getString("kind"), o.getString("locale"), o.getString("title"),
+                     o.optString("description"), o.optInt("version", 1), o.optString("license"),
+-                    o.optString("info_url"), variants, variants.indexOfFirst { it.url == top.url }.coerceAtLeast(0)
++                    o.optString("info_url").takeIf { it.startsWith("https://") } ?: "", variants, variants.indexOfFirst { it.url == top.url }.coerceAtLeast(0)
+                 )
+             }.getOrNull()
+         }
+     }
+ 
+     /** Opens an https URL, following redirects by hand (Hugging Face resolve URLs redirect to a CDN). */
+-    private fun open(url: String): HttpURLConnection {
++    private fun open(url: String, onOpen: (HttpURLConnection) -> Unit = {}): HttpURLConnection {
+         var u = URL(url)
+         repeat(8) {
+             require(u.protocol == "https") { "refusing non-https URL" }
+@@ -201,6 +345,7 @@ object ModelDownloads {
+             c.instanceFollowRedirects = false
+             c.connectTimeout = 15_000
+             c.readTimeout = 30_000
++            onOpen(c)  // before connecting, so Cancel can also interrupt that
+             val code = c.responseCode
+             if (code in 300..399) {
+                 val location = c.getHeaderField("Location")
+@@ -208,7 +353,7 @@ object ModelDownloads {
+                 u = URL(u, location ?: error("HTTP $code without Location"))
+             } else if (code !in 200..299) {
+                 c.disconnect()
+-                error("HTTP $code")
++                throw HttpError(code)
+             } else {
+                 return c
+             }
+@@ -225,17 +370,33 @@ object ModelDownloads {
+     fun start(context: Context, entry: ModelEntry, variant: ModelVariant, localeKey: String) {
+         val app = context.applicationContext
+         val slot = slot(entry, localeKey)
+-        if (jobs[slot]?.isCompleted == false) return
++        if (jobs[slot]?.isActive == true) return  // a cancelled one that is still winding down doesn't count
+         tasks[slot] = DownloadTask(entry.id, 0, variant.size)
+         jobs[slot] = scope.launch {
+             val dir = File(app.cacheDir, "model-downloads").apply { mkdirs() }
++            // left over from a killed process: nothing resumes them, and they can be 1 GB
++            if (cleanedUp.compareAndSet(false, true)) dir.listFiles()?.filter { it.lastModified() < processStart }?.forEach { it.delete() }
++            val job = currentCoroutineContext().job
++            var conn: HttpURLConnection? = null
++            var committed = false
++            // only the slot's current job may touch what the screen shows
++            fun show(task: DownloadTask?) = synchronized(jobs) {
++                if (job.isActive) { if (task != null) tasks[slot] = task else tasks.remove(slot) }
++            }
+             val tmp = File(dir, slot.replace(Regex("[^A-Za-z0-9_.-]"), "_") + "-${System.nanoTime()}.part")
+             try {
+-                download(variant, tmp, { conns[slot] = it }) { tasks[slot] = DownloadTask(entry.id, it, variant.size) }
+-                tasks[slot] = DownloadTask(entry.id, variant.size, variant.size, installing = true)
+-                install(app, entry, tmp, localeKey)
+-                app.setSetting(installedKey(slot), "${entry.id}@${entry.version}@${variant.name}")
+-                tasks.remove(slot)
++                // voice models and dictionaries go to the app's external folder, so they are copied: room for two
++                val copies = if (entry.fileKind == FileKind.VoiceInput || entry.fileKind == FileKind.Dictionary) 2 else 1
++                if (dir.usableSpace < variant.size * copies + SPARE_BYTES) throw NotEnoughSpace()
++                download(variant, tmp, { conn = it; conns[slot] = it }) { show(DownloadTask(entry.id, it, variant.size)) }
++                // Either cancelled before this point, or the file and everything recorded about it are put in place
++                synchronized(jobs) { job.ensureActive(); installing.add(slot); committed = true }
++                withContext(NonCancellable) {
++                    show(DownloadTask(entry.id, variant.size, variant.size, installing = true))
++                    val file = install(app, entry, tmp, localeKey)
++                    app.setSetting(installedKey(slot), installedValue(entry, variant, file))
++                }
++                show(null)
+                 withContext(Dispatchers.Main) {
+                     revision++
+                     val msg = if (entry.kind == KIND_CLEANUP_BASE || entry.kind == KIND_CLEANUP_ADAPTER) R.string.model_downloads_downloaded
+@@ -243,28 +404,43 @@ object ModelDownloads {
+                     Toast.makeText(app, app.getString(msg, entry.title), Toast.LENGTH_SHORT).show()
+                 }
+             } catch (e: Exception) {
+-                if (e is CancellationException || !isActive) {
+-                    tasks.remove(slot)
+-                } else {
++                if (e !is CancellationException && job.isActive) {  // cancel() has already cleared the screen
+                     Log.w(TAG, "download of ${entry.id} failed", e)
+-                    tasks[slot] = DownloadTask(entry.id, 0, variant.size, error = e.message ?: e.javaClass.simpleName)
++                    show(DownloadTask(entry.id, 0, variant.size, error = downloadErrorText(app, e)))
+                 }
+             } finally {
+-                conns.remove(slot)
++                if (committed) synchronized(jobs) { installing.remove(slot) }
++                conn?.let { conns.remove(slot, it) }
+                 tmp.delete()
+             }
+         }
+     }
+ 
+-    /** Stops a running download; the connection is closed so a blocked read returns at once. */
++    /** Stops a running download, unless it is already being installed. Closes the connection to end a blocked read. */
+     fun cancel(slot: String) {
+-        jobs[slot]?.cancel()
+-        conns[slot]?.disconnect()
++        synchronized(jobs) {  // so the job can't put its progress back, or start to install, in between
++            if (slot in installing) return
++            jobs[slot]?.cancel()
++            tasks.remove(slot)
++        }
++        val conn = conns[slot] ?: return
++        scope.launch { conn.disconnect() }  // may use the network: not on the main thread
++    }
++
++    /** Removes the on-device cleanup models, and stops their downloads first so that none brings a file back. */
++    fun removeCleanupModels(context: Context) {
++        val app = context.applicationContext
++        val slots = jobs.keys.filter { it.startsWith(KIND_CLEANUP) }
++        slots.forEach { cancel(it) }
++        val finishing = synchronized(jobs) { slots.filter { it in installing }.mapNotNull { jobs[it] } }
++        scope.launch {
++            finishing.joinAll()
++            LocalLlm.remove(app)
++        }
+     }
+ 
+     private suspend fun download(variant: ModelVariant, tmp: File, onOpen: (HttpURLConnection) -> Unit, progress: (Long) -> Unit) {
+-        val conn = open(variant.url)
+-        onOpen(conn)
++        val conn = open(variant.url, onOpen)
+         try {
+             val md = MessageDigest.getInstance("SHA-256")
+             var n = 0L
+@@ -277,52 +453,42 @@ object ModelDownloads {
+                         val r = input.read(buf)
+                         if (r < 0) break
+                         out.write(buf, 0, r); md.update(buf, 0, r); n += r
+-                        check(n <= variant.size) { "file is larger than expected" }
++                        if (n > variant.size) throw DamagedFile("file is larger than expected")
+                         if (n - reported >= 1 shl 20) { reported = n; progress(n) }
+                     }
+                 }
+             }
+-            check(n == variant.size) { "incomplete download ($n of ${variant.size} bytes)" }
+-            val hex = md.digest().joinToString("") { "%02x".format(it) }
+-            check(hex.equals(variant.sha256, ignoreCase = true)) { "checksum mismatch" }
++            if (n != variant.size) throw DamagedFile("incomplete download ($n of ${variant.size} bytes)")
++            if (!hex(md).equals(variant.sha256, ignoreCase = true)) throw DamagedFile("checksum mismatch")
+         } finally {
+             conn.disconnect()
+         }
+     }
+ 
+-    /** Installs a verified file the same way a manual import does. */
+-    private suspend fun install(context: Context, entry: ModelEntry, file: File, localeKey: String) {
++    /** Installs a verified file the same way a manual import does; returns where it now is. */
++    private suspend fun install(context: Context, entry: ModelEntry, file: File, localeKey: String): File {
+         val detected = file.inputStream().use { determineFileKind(it) }
+         val kind = entry.fileKind
+         if (kind == null) {
+             // Cleanup models: GGUF files in LocalLlm's folder (merged model, or per-language base + adapters)
+-            check(detected.kind == FileKind.Transformer) { "not a GGUF model file" }
+-            when (entry.kind) {
+-                KIND_CLEANUP_BASE -> LocalLlm.installFile(file, LocalLlm.baseFile(context))
+-                KIND_CLEANUP_ADAPTER -> LocalLlm.installFile(file, LocalLlm.adapterFile(context, entry.locale))
+-                else -> {
+-                    LocalLlm.release()
+-                    val dst = LocalLlm.modelFile(context).apply { parentFile?.mkdirs() }
+-                    if (!file.renameTo(dst)) LocalLlm.import(context, Uri.fromFile(file)).getOrThrow()
+-                }
+-            }
+-            LocalCleanupModel.ensureRegistered(context)
+-            return
++            require(detected.kind == FileKind.Transformer) { "not a GGUF model file" }
++            val dst = cleanupFile(context, entry.kind, entry.locale) ?: error("unknown model kind ${entry.kind}")
++            LocalLlm.installFile(context, file, dst)
++            return dst
+         }
+-        check(detected.kind == kind) { "unexpected file type" }
++        require(detected.kind == kind) { "unexpected file type" }
+ 
+         // Same file names and preferences as ImportResourceActivity.applySetting
+-        val outputFileName = outputFileName(kind, localeKey)
++        val outputFile = installedFile(context, kind, localeKey)
++        LocalLlm.publish(file, outputFile)
+         if (kind == FileKind.Transformer) {
+-            val outputFile = File(ModelPaths.getModelDirectory(context), outputFileName)
+-            file.copyTo(outputFile, overwrite = true)
+             ModelPaths.updateModelOption(context, localeKey.split("_").first(), outputFile)
+         } else {
+-            file.copyTo(File(context.getExternalFilesDir(null), outputFileName), overwrite = true)
+-            context.setSetting(kind.preferenceKeyFor(localeKey), outputFileName)
++            context.setSetting(kind.preferenceKeyFor(localeKey), outputFile.name)
+             detected.name?.let { context.setSetting(kind.namePreferenceKeyFor(localeKey), it) }
+         }
+         GlobalIMEMessage.tryEmit(IMEMessage.ReloadResources)
++        return outputFile
+     }
+ }
+ 
+@@ -330,9 +496,10 @@ object ModelDownloads {
+ private fun ConfirmDownloadDialog(entry: ModelEntry, variant: ModelVariant, metered: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+     val context = LocalContext.current
+     AlertDialog(
+-        title = { Text(stringResource(R.string.model_downloads_confirm_title, entry.title)) },
++        title = { Text(stringResource(R.string.model_downloads_confirm_title,
++            entry.title + if (variant.name.isNotBlank()) " (${variant.name})" else "")) },
+         text = {
+-            Column {
++            Column(Modifier.verticalScroll(rememberScrollState())) {
+                 if (entry.description.isNotBlank()) Text(entry.description)
+                 Spacer(Modifier.height(8.dp))
+                 Text(stringResource(R.string.model_downloads_size, formatModelSize(variant.size)))
+@@ -341,7 +508,8 @@ private fun ConfirmDownloadDialog(entry: ModelEntry, variant: ModelVariant, mete
+                     Text(
+                         stringResource(R.string.model_downloads_more_info),
+                         color = MaterialTheme.colorScheme.primary,
+-                        modifier = Modifier.clickable { context.openURI(entry.infoUrl, true) }.padding(vertical = 8.dp)
++                        modifier = Modifier.clickable(role = Role.Button) { context.openURI(entry.infoUrl, true) }
++                            .heightIn(min = 48.dp).wrapContentHeight()
+                     )
+                 }
+                 if (metered) {
+@@ -385,19 +553,19 @@ private fun DownloadProgress(slot: String, task: DownloadTask) {
+ }
+ 
+ /** One manifest entry: size choice (voice), status, Download/Update button, progress. */
++@OptIn(ExperimentalLayoutApi::class)
+ @Composable
+ private fun DownloadRow(entry: ModelEntry, localeKey: String) {
+     val context = LocalContext.current
+     val slot = ModelDownloads.slot(entry, localeKey)
+-    val installed = useDataStore(ModelDownloads.installedKey(slot), "").value.split("@")
+-    val installedHere = installed.size == 3 && installed[0] == entry.id &&
+-        entry.fileKind?.let { ModelDownloads.isInUse(context, it, localeKey) } == true
++    val installed = ModelDownloads.installed(useDataStore(ModelDownloads.installedKey(slot), "").value, entry,
++        entry.fileKind?.let { ModelDownloads.fileInUse(context, it, localeKey) })
+     var selected by rememberSaveable(entry.id) {
+-        mutableStateOf(entry.variants.indexOfFirst { installedHere && it.name == installed[2] }.takeIf { it >= 0 } ?: entry.defaultVariant)
++        mutableStateOf(entry.variants.indexOfFirst { it.name == installed?.variant }.takeIf { it >= 0 } ?: entry.defaultVariant)
+     }
+     val variant = entry.variants[selected.coerceIn(entry.variants.indices)]
+-    val upToDate = installedHere && (installed[1].toIntOrNull() ?: 0) >= entry.version && installed[2] == variant.name
+-    val updateAvailable = installedHere && (installed[1].toIntOrNull() ?: 0) < entry.version
++    val upToDate = installed != null && installed.version >= entry.version && installed.variant == variant.name
++    val updateAvailable = installed != null && installed.version < entry.version
+     val task = ModelDownloads.tasks[slot]
+     var confirm by remember { mutableStateOf<Boolean?>(null) }
+ 
+@@ -418,7 +586,7 @@ private fun DownloadRow(entry: ModelEntry, localeKey: String) {
+                 when {
+                     updateAvailable -> stringResource(R.string.model_downloads_update_available)
+                     upToDate -> stringResource(R.string.model_downloads_in_use)
+-                    installedHere -> stringResource(R.string.model_downloads_other_size_in_use, installed[2])
++                    installed != null -> stringResource(R.string.model_downloads_other_size_in_use, installed.variant)
+                     else -> stringResource(R.string.model_downloads_not_in_use)
+                 },
+                 style = Typography.Small,
+@@ -432,11 +600,12 @@ private fun DownloadRow(entry: ModelEntry, localeKey: String) {
+         }
+     }
+     if (entry.variants.size > 1 && (task == null || task.error != null)) {
+-        Row(Modifier.padding(start = 28.dp, end = 6.dp)) {
++        FlowRow(Modifier.padding(start = 28.dp, end = 6.dp).selectableGroup()) {
+             entry.variants.forEachIndexed { i, v ->
+-                Row(Modifier.clickable { selected = i }, verticalAlignment = Alignment.CenterVertically) {
+-                    RadioButton(selected = i == selected, onClick = { selected = i })
+-                    Text(v.name, style = Typography.Small, modifier = Modifier.padding(end = 8.dp))
++                Row(Modifier.selectable(selected = i == selected, role = Role.RadioButton, onClick = { selected = i })
++                    .heightIn(min = 48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
++                    RadioButton(selected = i == selected, onClick = null)
++                    Text(v.name, style = Typography.Small, modifier = Modifier.padding(start = 8.dp))
+                 }
+             }
+         }
+@@ -444,12 +613,28 @@ private fun DownloadRow(entry: ModelEntry, localeKey: String) {
+     task?.let { DownloadProgress(slot, it) }
+ }
+ 
++/** Shown in place of the downloads while the list is loading, or when it couldn't be loaded. */
++@Composable
++private fun ListStatus() {
++    val context = LocalContext.current
++    Row(Modifier.padding(start = 16.dp, end = 6.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
++        Text(
++            stringResource(if (ModelDownloads.indexFailed) R.string.model_downloads_list_failed else R.string.model_downloads_list_loading),
++            style = Typography.Small, modifier = Modifier.weight(1f)
++        )
++        if (ModelDownloads.indexFailed) TextButton(onClick = { ModelDownloads.refreshIndex(context, force = true) }) {
++            Text(stringResource(R.string.model_downloads_retry))
++        }
++    }
++}
++
+ /** "Available for <language>" block for a language card on the Languages screen. */
+ @Composable
+ fun LanguageModelDownloads(localeKey: String, language: String, languageName: String) {
+     val context = LocalContext.current
+     LaunchedEffect(Unit) { ModelDownloads.refreshIndex(context) }
+-    val entries = ModelDownloads.entries.filter { it.fileKind != null && (it.locale == localeKey || it.locale == language) }
++    if (ModelDownloads.entries.isEmpty()) return ListStatus()
++    val entries = ModelDownloads.entries.filter { it.fileKind != null && (it.locale.replace('-', '_') == localeKey || it.locale == language) }
+     if (entries.isEmpty()) return
+ 
+     Spacer(Modifier.height(16.dp))
+@@ -468,29 +653,44 @@ fun LanguageModelDownloads(localeKey: String, language: String, languageName: St
+     entries.forEach { DownloadRow(it, localeKey) }
+ }
+ 
+-/** Download button for the on-device dictation cleanup model, next to its Import button. */
++/** Everything that can be downloaded for on-device dictation cleanup: one model for several languages, or one per language. */
+ @Composable
+-fun CleanupModelDownload(enabled: Boolean, onInstalled: () -> Unit) {
++fun CleanupDownloads() {
+     val context = LocalContext.current
+     LaunchedEffect(Unit) { ModelDownloads.refreshIndex(context) }
++    if (ModelDownloads.entries.isEmpty()) return ListStatus()
++    Text(
++        stringResource(R.string.model_downloads_cleanup_choice),
++        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
++        style = Typography.Small
++    )
++    CleanupModelDownload()
++    CleanupAdapterDownloads()
++}
++
++/** Download button for the single on-device dictation cleanup model. */
++@Composable
++private fun CleanupModelDownload() {
++    val context = LocalContext.current
+     val entry = ModelDownloads.entries.firstOrNull { it.kind == ModelDownloads.KIND_CLEANUP } ?: return
+     val variant = entry.variants[entry.defaultVariant]
+     val slot = ModelDownloads.slot(entry, "")
+-    val installedValue = useDataStore(ModelDownloads.installedKey(slot), "").value
+-    val installed = installedValue.split("@")
+-    val updateAvailable = installed.size == 3 && installed[0] == entry.id && LocalLlm.hasModel(context) &&
+-        (installed[1].toIntOrNull() ?: 0) < entry.version
++    val value = useDataStore(ModelDownloads.installedKey(slot), "").value
++    val installed = remember(LocalLlm.revision, value, entry) { ModelDownloads.installed(value, entry, LocalLlm.modelFile(context)) }
++    val updateAvailable = installed != null && installed.version < entry.version
+     val task = ModelDownloads.tasks[slot]
+     var confirm by remember { mutableStateOf<Boolean?>(null) }
+-    LaunchedEffect(installedValue) { onInstalled() }
+ 
+     confirm?.let { metered ->
+         ConfirmDownloadDialog(entry, variant, metered,
+             onConfirm = { confirm = null; ModelDownloads.start(context, entry, variant, "") },
+             onDismiss = { confirm = null })
+     }
+-    if (task == null || task.error != null) {
+-        Button(onClick = { confirm = ModelDownloads.isMetered(context) }, enabled = enabled,
++    if (installed != null && !updateAvailable) {
++        Text(stringResource(R.string.model_downloads_cleanup_single_installed), modifier = Modifier.padding(16.dp, 4.dp),
++            style = Typography.Body.RegularMl, color = MaterialTheme.colorScheme.primary)
++    } else if (task == null || task.error != null) {
++        Button(onClick = { confirm = ModelDownloads.isMetered(context) },
+             modifier = Modifier.fillMaxWidth().padding(16.dp, 4.dp)) {
+             Text(stringResource(
+                 if (updateAvailable) R.string.model_downloads_cleanup_update else R.string.model_downloads_cleanup_download,
+@@ -501,25 +701,21 @@ fun CleanupModelDownload(enabled: Boolean, onInstalled: () -> Unit) {
+     task?.let { DownloadProgress(slot, it) }
+ }
+ 
+-private fun installedVersion(value: String, entry: ModelEntry): Int? =
+-    value.split("@").takeIf { it.size == 3 && it[0] == entry.id }?.get(1)?.toIntOrNull()
+-
+ /**
+  * Per-language cleanup models: one shared base (kind "cleanup-base") plus a small LoRA adapter per language
+  * (kind "cleanup-adapter"). Each row downloads whichever of the two is missing or outdated.
+  */
+ @Composable
+-fun CleanupAdapterDownloads(enabled: Boolean, onInstalled: () -> Unit) {
++private fun CleanupAdapterDownloads() {
+     val context = LocalContext.current
+-    LaunchedEffect(Unit) { ModelDownloads.refreshIndex(context) }
+     val base = ModelDownloads.entries.firstOrNull { it.kind == ModelDownloads.KIND_CLEANUP_BASE } ?: return
+     val adapters = ModelDownloads.entries.filter { it.kind == ModelDownloads.KIND_CLEANUP_ADAPTER }
+     if (adapters.isEmpty()) return
+     val baseSlot = ModelDownloads.slot(base, "")
+     val baseValue = useDataStore(ModelDownloads.installedKey(baseSlot), "").value
+-    LaunchedEffect(baseValue) { onInstalled() }
+-    val basePresent = LocalLlm.baseFile(context).exists()
+-    val baseCurrent = basePresent && (installedVersion(baseValue, base) ?: 0) >= base.version
++    val basePresent = remember(LocalLlm.revision) { LocalLlm.baseFile(context).exists() }
++    val baseInstalled = remember(LocalLlm.revision, baseValue, base) { ModelDownloads.installed(baseValue, base, LocalLlm.baseFile(context)) }
++    val baseCurrent = baseInstalled != null && baseInstalled.version >= base.version
+ 
+     Text(
+         stringResource(R.string.model_downloads_cleanup_per_language_explainer),
+@@ -541,20 +737,23 @@ fun CleanupAdapterDownloads(enabled: Boolean, onInstalled: () -> Unit) {
+         color = if (baseCurrent) MaterialTheme.colorScheme.primary else Color.Unspecified
+     )
+     baseTask?.let { DownloadProgress(baseSlot, it) }
+-    adapters.forEach { CleanupAdapterRow(base, basePresent, baseCurrent, it, enabled, onInstalled) }
++    adapters.forEach { CleanupAdapterRow(base, basePresent, baseCurrent, it) }
+ }
+ 
+ @Composable
+-private fun CleanupAdapterRow(
+-    base: ModelEntry, basePresent: Boolean, baseCurrent: Boolean, adapter: ModelEntry, enabled: Boolean, onInstalled: () -> Unit
+-) {
++private fun CleanupAdapterRow(base: ModelEntry, basePresent: Boolean, baseCurrent: Boolean, adapter: ModelEntry) {
+     val context = LocalContext.current
+     val slot = ModelDownloads.slot(adapter, "")
+     val value = useDataStore(ModelDownloads.installedKey(slot), "").value
+-    LaunchedEffect(value) { onInstalled() }
+-    val present = LocalLlm.adapterFile(context, adapter.locale).exists()
+-    val adapterCurrent = present && (installedVersion(value, adapter) ?: 0) >= adapter.version
+-    val need = listOfNotNull(base.takeIf { !baseCurrent }, adapter.takeIf { !adapterCurrent })
++    val present = remember(LocalLlm.revision, adapter) { LocalLlm.adapterFile(context, adapter.locale).exists() }
++    val installed = remember(LocalLlm.revision, value, adapter) {
++        ModelDownloads.installed(value, adapter, LocalLlm.adapterFile(context, adapter.locale))
++    }
++    val adapterCurrent = installed != null && installed.version >= adapter.version
++    val baseBusy = ModelDownloads.tasks[ModelDownloads.slot(base, "")]?.let { it.error == null } == true
++    val ready = baseCurrent && adapterCurrent
++    // what a tap would download now: not the base again while another language is already fetching it
++    val need = listOfNotNull(base.takeIf { !baseCurrent && !baseBusy }, adapter.takeIf { !adapterCurrent })
+     val needBytes = need.sumOf { it.variants[it.defaultVariant].size }
+     // "Update" when everything still needed is already installed in an older version
+     val update = need.isNotEmpty() && need.all { if (it === base) basePresent else present }
+@@ -563,7 +762,7 @@ private fun CleanupAdapterRow(
+     var confirm by remember { mutableStateOf<Boolean?>(null) }
+ 
+     confirm?.let { metered ->
+-        ConfirmDownloadDialog(adapter, ModelVariant("", needBytes, "", ""), metered,
++        ConfirmDownloadDialog(need.singleOrNull() ?: adapter, ModelVariant("", needBytes, "", ""), metered,
+             onConfirm = { confirm = null; need.forEach { ModelDownloads.start(context, it, it.variants[it.defaultVariant], "") } },
+             onDismiss = { confirm = null })
+     }
+@@ -576,18 +775,17 @@ private fun CleanupAdapterRow(
+             )
+             Text(
+                 when {
+-                    need.isEmpty() -> stringResource(R.string.model_downloads_cleanup_per_language_in_use, languageName)
++                    ready -> stringResource(R.string.model_downloads_cleanup_per_language_in_use, languageName)
+                     adapterCurrent -> stringResource(R.string.model_downloads_cleanup_per_language_waiting_base)
+                     update -> stringResource(R.string.model_downloads_update_available)
+                     else -> stringResource(R.string.model_downloads_cleanup_per_language_missing, formatModelSize(needBytes))
+                 },
+                 style = Typography.Small,
+-                color = if (need.isEmpty()) MaterialTheme.colorScheme.primary else Color.Unspecified
++                color = if (ready) MaterialTheme.colorScheme.primary else Color.Unspecified
+             )
+         }
+-        val baseBusy = ModelDownloads.tasks[ModelDownloads.slot(base, "")]?.let { it.error == null } == true
+-        if (need.isNotEmpty() && (task == null || task.error != null) && !(adapterCurrent && baseBusy)) {
+-            TextButton(onClick = { confirm = ModelDownloads.isMetered(context) }, enabled = enabled) {
++        if (need.isNotEmpty() && (task == null || task.error != null)) {
++            TextButton(onClick = { confirm = ModelDownloads.isMetered(context) }) {
+                 Text(stringResource(if (update) R.string.model_downloads_update else R.string.model_downloads_download))
+             }
+         }
+diff --git a/java/src/org/futo/inputmethod/latin/uix/settings/pages/PredictiveText.kt b/java/src/org/futo/inputmethod/latin/uix/settings/pages/PredictiveText.kt
+index 1a659ff8b..46c9fe870 100644
+--- a/java/src/org/futo/inputmethod/latin/uix/settings/pages/PredictiveText.kt
++++ b/java/src/org/futo/inputmethod/latin/uix/settings/pages/PredictiveText.kt
+@@ -1,5 +1,10 @@
+ package org.futo.inputmethod.latin.uix.settings.pages
+ 
++import org.futo.inputmethod.latin.uix.theme.Typography
++import androidx.compose.ui.unit.dp
++import androidx.compose.ui.Modifier
++import androidx.compose.material3.Text
++import androidx.compose.foundation.layout.padding
+ import android.content.Intent
+ import androidx.compose.material3.Icon
+ import androidx.compose.material3.MaterialTheme
+@@ -150,4 +155,10 @@ private fun SpaceBarTouchAreaSetting() {
+         onSet = { area.setValue(it) },
+         getDisplayName = { options[it] ?: "$it" },
+     )
++    Text(
++        stringResource(R.string.space_bar_touch_area_subtitle),
++        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
++        style = Typography.Small,
++        color = MaterialTheme.colorScheme.onSurfaceVariant
++    )
+ }
+diff --git a/native/jni/org_futo_inputmethod_latin_xlm_LanguageModel.cpp b/native/jni/org_futo_inputmethod_latin_xlm_LanguageModel.cpp
+index 89af9a75d..55517e9a7 100644
+--- a/native/jni/org_futo_inputmethod_latin_xlm_LanguageModel.cpp
++++ b/native/jni/org_futo_inputmethod_latin_xlm_LanguageModel.cpp
+@@ -146,17 +146,55 @@ static std::vector<uint32_t> safe_codepoints_from_utf8(const std::string &utf8)
+             cp = (cp << 6) | (cc & 0x3F);
+         }
+         if (!ok) { i += 1; continue; }
+-        result.push_back(cp);
++        // JNI hands over characters above U+FFFF as two 3-byte surrogates: join them again
++        if (cp >= 0xDC00 && cp < 0xE000 && !result.empty() && result.back() >= 0xD800 && result.back() < 0xDC00) {
++            result.back() = 0x10000 + ((result.back() - 0xD800) << 10) + (cp - 0xDC00);
++        } else {
++            result.push_back(cp);
++        }
+         i += n + 1;
+     }
+     return result;
+ }
+ 
++// Same answer as codepoint_type() for letters and digits, without its map of 1.1 million entries (~45 MB) that would
++// stay allocated for the life of the keyboard. Later range tables win over earlier ones, as in codepoint_type_map().
++// Vithkuqi is newer than those tables, which take it for control characters.
++static int letter_or_digit_type(uint32_t cp) {
++    auto in = [cp](const std::vector<std::pair<uint32_t, uint32_t>> &ranges) {
++        for (const auto &r : ranges) if (cp >= r.first && cp <= r.second) return true;
++        return false;
++    };
++    if (cp >= 0x10570 && cp <= 0x105BC) return CODEPOINT_TYPE_LETTER;
++    if (in(letter_ranges)) {
++        return in(whitespace_ranges) || in(accent_mark_ranges) || in(punctuation_ranges) || in(symbol_ranges)
++            || in(control_ranges) ? CODEPOINT_TYPE_UNIDENTIFIED : CODEPOINT_TYPE_LETTER;
++    }
++    if (in(digit_ranges)) {
++        return in(whitespace_ranges) || in(accent_mark_ranges) || in(punctuation_ranges) || in(symbol_ranges)
++            || in(control_ranges) ? CODEPOINT_TYPE_UNIDENTIFIED : CODEPOINT_TYPE_DIGIT;
++    }
++    return CODEPOINT_TYPE_UNIDENTIFIED;
++}
++
++// CharUtils::toLowerCase only knows 16-bit characters and misreads anything above, so those scripts are handled here
++static int32_t codepoint_to_lower(int32_t cp) {
++    if (cp <= 0xFFFF) return latinime::CharUtils::toLowerCase(cp);
++    if (cp >= 0x10400 && cp <= 0x10427) return cp + 40;  // Deseret
++    if (cp >= 0x104B0 && cp <= 0x104D3) return cp + 40;  // Osage
++    if (cp >= 0x10570 && cp <= 0x10595 && cp != 0x1057B && cp != 0x1058B && cp != 0x10593) return cp + 39;  // Vithkuqi
++    if (cp >= 0x10C80 && cp <= 0x10CB2) return cp + 64;  // Old Hungarian
++    if (cp >= 0x118A0 && cp <= 0x118BF) return cp + 32;  // Warang Citi
++    if (cp >= 0x16E40 && cp <= 0x16E5F) return cp + 32;  // Medefaidrin
++    if (cp >= 0x1E900 && cp <= 0x1E921) return cp + 34;  // Adlam
++    return cp;
++}
++
+ // Unicode-aware lowercase check for one codepoint (the stock version only understood ASCII)
+ bool isCodepointLowercase(int32_t cp, bool strict) {
+-    int32_t lower = latinime::CharUtils::toLowerCase(cp);
++    int32_t lower = codepoint_to_lower(cp);
+     if(strict) {
+-        return lower == cp && codepoint_type((uint32_t)cp) == CODEPOINT_TYPE_LETTER;
++        return lower == cp && letter_or_digit_type((uint32_t)cp) == CODEPOINT_TYPE_LETTER;
+     } else {
+         return lower == cp;
+     }
+@@ -186,7 +224,7 @@ bool isExactMatch(const std::string &a, const std::string &b){
+         std::vector<int32_t> result;
+         for(uint32_t cp : safe_codepoints_from_utf8(str)) {
+             if(cp != '\'' && cp != '-' && cp != ' ') {
+-                result.push_back(latinime::CharUtils::toLowerCase((int32_t)cp));
++                result.push_back(codepoint_to_lower((int32_t)cp));
+             }
+         }
+         return result;
+@@ -228,11 +266,12 @@ struct LanguageModelState {
+         std::vector<int> general_banned_tokens;
+     } specialTokens;
+ 
+-    // Token for a typed letter (exact, then lowercase); -1 if the model has none
++    // Token for a typed letter; -1 if the model has none. Lowercase first: models are trained with lowercase keystrokes,
++    // capitals are handled separately, so shift and caps lock must not change the keystroke tokens.
+     int getTokenIdForCodepoint(int32_t cp) const {
+-        auto it = specialTokens.CODEPOINT_TO_TOKEN_ID.find(cp);
++        auto it = specialTokens.CODEPOINT_TO_TOKEN_ID.find(codepoint_to_lower(cp));
+         if(it == specialTokens.CODEPOINT_TO_TOKEN_ID.end())
+-            it = specialTokens.CODEPOINT_TO_TOKEN_ID.find(latinime::CharUtils::toLowerCase(cp));
++            it = specialTokens.CODEPOINT_TO_TOKEN_ID.find(cp);
+         return it == specialTokens.CODEPOINT_TO_TOKEN_ID.end() ? -1 : it->second;
+     }
+ 
+@@ -273,7 +312,7 @@ struct LanguageModelState {
+                 // single-letter piece. FUTO's own models keep exactly their stock behaviour.
+                 for(int i = 0; i < model->getVocabSize(); i++) {
+                     auto cps = safe_codepoints_from_utf8(model->getToken(i));
+-                    if(cps.size() == 1 && codepoint_type(cps[0]) == CODEPOINT_TYPE_LETTER)
++                    if(cps.size() == 1 && letter_or_digit_type(cps[0]) == CODEPOINT_TYPE_LETTER)
+                         specialTokens.CODEPOINT_TO_TOKEN_ID.emplace((int32_t)cps[0], i);
+                 }
+             }
+@@ -1105,7 +1144,7 @@ namespace latinime {
+         int numSkippedDueToNoCoordinate = 0;
+         for(size_t i=0; i<inputSize; i++) {
+             int32_t wc = (int32_t)partialWordCodepoints[i];
+-            int wcType = codepoint_type((uint32_t)wc);
++            int wcType = letter_or_digit_type((uint32_t)wc);
+             if (wcType != CODEPOINT_TYPE_LETTER && wcType != CODEPOINT_TYPE_DIGIT) {
+                 //AKLOGI("%d | Char %c skipped due to not within range", i, wc);
+                 continue;
+@@ -1147,7 +1186,7 @@ namespace latinime {
+ 
+                     // a letter the model has no token for (e.g. ë with an English model) counts as a symbol, so the
+                     // next-nearest key takes its place in the mix, as the stock code did for non a-z keys
+-                    if (codepoint_type((uint32_t)c) == CODEPOINT_TYPE_LETTER && state->getTokenIdForCodepoint(c) >= 0) {
++                    if (letter_or_digit_type((uint32_t)c) == CODEPOINT_TYPE_LETTER && state->getTokenIdForCodepoint(c) >= 0) {
+                     } else if(index_value[j].first > 0.0f) {
+                         index_value[j].first = 0.0f;
+                         needs_resorting = true;
+@@ -1209,7 +1248,7 @@ namespace latinime {
+             AKLOGI("BUG: Mixes is empty due to lacking input coordinates. Falling back to non-mixing");
+             for(size_t i=0; i<inputSize; i++) {
+                 int token = state->getTokenIdForCodepoint((int32_t)partialWordCodepoints[i]);
+-                if (codepoint_type(partialWordCodepoints[i]) != CODEPOINT_TYPE_LETTER || token < 0) {
++                if (letter_or_digit_type(partialWordCodepoints[i]) != CODEPOINT_TYPE_LETTER || token < 0) {
+                     continue;
+                 }
+ 
+diff --git a/native/jni/org_futo_voiceinput_WhisperGGML.cpp b/native/jni/org_futo_voiceinput_WhisperGGML.cpp
+index 7a1359282..a0562a720 100644
+--- a/native/jni/org_futo_voiceinput_WhisperGGML.cpp
++++ b/native/jni/org_futo_voiceinput_WhisperGGML.cpp
+@@ -250,6 +250,14 @@ static void WhisperGGML_cancel(JNIEnv *env, jclass clazz, jlong handle) {
+ }
+ 
+ 
++// Language of the last inference (e.g. "el"), for features that act on the transcript
++static jstring WhisperGGML_detectedLanguage(JNIEnv *env, jobject instance, jlong handle) {
++    auto *state = reinterpret_cast<WhisperModelState *>(handle);
++    if(!state) return nullptr;
++    const char *lang = whisper_lang_str(whisper_full_lang_id(state->context));
++    return lang ? string2jstring(env, lang) : nullptr;
++}
++
+ static const JNINativeMethod sMethods[] = {
+         {
+                 const_cast<char *>("openNative"),
+@@ -266,6 +274,11 @@ static const JNINativeMethod sMethods[] = {
+                 const_cast<char *>("(J[FLjava/lang/String;[Ljava/lang/String;[Ljava/lang/String;IZ)Ljava/lang/String;"),
+                 reinterpret_cast<void *>(WhisperGGML_infer)
+         },
++        {
++                const_cast<char *>("detectedLanguageNative"),
++                const_cast<char *>("(J)Ljava/lang/String;"),
++                reinterpret_cast<void *>(WhisperGGML_detectedLanguage)
++        },
+         {
+                 const_cast<char *>("cancelNative"),
+                 const_cast<char *>("(J)V"),
+diff --git a/native/llmcleanup/CMakeLists.txt b/native/llmcleanup/CMakeLists.txt
+index 96ec63f41..ffcd6864b 100644
+--- a/native/llmcleanup/CMakeLists.txt
++++ b/native/llmcleanup/CMakeLists.txt
+@@ -19,7 +19,9 @@ set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+ set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+ set(GGML_LLAMAFILE OFF CACHE BOOL "" FORCE)
+ if(ANDROID_ABI STREQUAL "arm64-v8a")
+-    # dotprod: every phone since ~2019; the Q4_0 fast paths repack weights for it at load time
++    # dotprod: every phone since ~2019; the Q4_0 fast paths repack weights for it at load time.
++    # Older CPUs would crash on it, so LocalLlm.cpuSupported() checks for these features before loading the library
++    # (and for AVX2 & co. on x86_64, which ggml enables by default). Keep the two in step.
+     set(GGML_CPU_ARM_ARCH "armv8.2-a+dotprod+fp16" CACHE STRING "" FORCE)
+ endif()
+ 
+diff --git a/native/llmcleanup/llmcleanup_jni.cpp b/native/llmcleanup/llmcleanup_jni.cpp
+index 985cab773..9203678e2 100644
+--- a/native/llmcleanup/llmcleanup_jni.cpp
++++ b/native/llmcleanup/llmcleanup_jni.cpp
+@@ -1,15 +1,19 @@
+ // On-device dictation cleanup: a small, separate JNI library around a modern llama.cpp (pinned, fetched at build time).
+ // Built with hidden symbols so it never clashes with the older ggml/llama.cpp inside libjni_latinime.so.
+-// API (org.futo.inputmethod.latin.uix.cleanup.LocalLlm):
++// API (org.futo.inputmethod.latin.uix.cleanup.LocalLlm). Load, generate and free all run on one Kotlin thread.
+ //   nativeLoad(path, threads) -> handle (0 on failure)
+-//   nativeGenerate(handle, prompt, maxTokens) -> text (greedy, stops at end-of-generation), or null on failure
+-//   nativeSetAdapter(handle, path) -> true if the LoRA adapter at path (none for null/empty) is now active.
+-//     Adapters are loaded once per path and freed with the model; switching clears the KV memory.
++//   nativeGenerate(handle, adapterPath, prompt, maxTokens, cancelFlag) -> text (greedy), or null when it failed, was
++//     cancelled, or did not reach end-of-generation within the budget (a cut-off text must never replace a transcript).
++//     adapterPath: LoRA adapter to use (null/empty = none), loaded once per path and freed with the model.
++//     cancelFlag: direct ByteBuffer holding one int; non-zero stops the generation, from any thread.
+ //   nativeFree(handle)
+ #include <jni.h>
+ #include <android/log.h>
+ 
++#include <algorithm>
++#include <exception>
+ #include <map>
++#include <memory>
+ #include <mutex>
+ #include <string>
+ #include <vector>
+@@ -22,21 +26,45 @@
+ 
+ namespace {
+ 
++constexpr int N_BATCH = 512;
++constexpr int MIN_CTX = 1024;
++constexpr int MAX_CTX = 4096;
++
+ struct Session {
+     llama_model * model = nullptr;
+     llama_context * ctx = nullptr;
++    int threads = 2;
+     std::map<std::string, llama_adapter_lora *> adapters;  // by path; freed with the model
+     std::string active;                                     // path of the active adapter, empty = none
+-    std::mutex lock;
++
++    ~Session() {
++        if (ctx) llama_free(ctx);
++        if (model) llama_model_free(model);
++    }
+ };
+ 
+ std::once_flag g_backend_once;
+ 
+ std::string jstr(JNIEnv * env, jstring s) {
+     if (!s) return {};
+-    const char * c = env->GetStringUTFChars(s, nullptr);
+-    std::string out(c);
+-    env->ReleaseStringUTFChars(s, c);
++    // GetStringUTFChars gives "modified UTF-8" (emoji as surrogate pairs), so convert the UTF-16 ourselves
++    const jsize n = env->GetStringLength(s);
++    const jchar * c = env->GetStringChars(s, nullptr);
++    if (!c) return {};
++    std::string out;
++    out.reserve((size_t)n * 2);
++    for (jsize i = 0; i < n; i++) {
++        uint32_t cp = c[i];
++        if (cp >= 0xD800 && cp < 0xDC00 && i + 1 < n && c[i + 1] >= 0xDC00 && c[i + 1] < 0xE000)
++            cp = 0x10000 + ((cp - 0xD800) << 10) + (c[++i] - 0xDC00);
++        else if (cp >= 0xD800 && cp < 0xE000)
++            cp = 0xFFFD;
++        if (cp < 0x80) { out += (char)cp; }
++        else if (cp < 0x800) { out += (char)(0xC0 | (cp >> 6)); out += (char)(0x80 | (cp & 0x3F)); }
++        else if (cp < 0x10000) { out += (char)(0xE0 | (cp >> 12)); out += (char)(0x80 | ((cp >> 6) & 0x3F)); out += (char)(0x80 | (cp & 0x3F)); }
++        else { out += (char)(0xF0 | (cp >> 18)); out += (char)(0x80 | ((cp >> 12) & 0x3F)); out += (char)(0x80 | ((cp >> 6) & 0x3F)); out += (char)(0x80 | (cp & 0x3F)); }
++    }
++    env->ReleaseStringChars(s, c);
+     return out;
+ }
+ 
+@@ -45,85 +73,44 @@ jstring to_jstring(JNIEnv * env, const std::string & s) {
+     std::u16string u16;
+     for (size_t i = 0; i < s.size();) {
+         unsigned char c = s[i];
+-        uint32_t cp; int n;
++        uint32_t cp; size_t n;
+         if (c < 0x80) { cp = c; n = 1; }
+         else if ((c >> 5) == 0x6) { cp = c & 0x1F; n = 2; }
+         else if ((c >> 4) == 0xE) { cp = c & 0x0F; n = 3; }
+         else if ((c >> 3) == 0x1E) { cp = c & 0x07; n = 4; }
+         else { i++; continue; }
+         if (i + n > s.size()) break;
+-        for (int k = 1; k < n; k++) cp = (cp << 6) | (s[i + k] & 0x3F);
++        for (size_t k = 1; k < n; k++) cp = (cp << 6) | (s[i + k] & 0x3F);
+         i += n;
++        if (cp > 0x10FFFF) continue;
+         if (cp >= 0x10000) { cp -= 0x10000; u16 += (char16_t)(0xD800 + (cp >> 10)); u16 += (char16_t)(0xDC00 + (cp & 0x3FF)); }
+         else u16 += (char16_t)cp;
+     }
+     return env->NewString(reinterpret_cast<const jchar *>(u16.data()), (jsize)u16.size());
+ }
+ 
+-}  // namespace
++bool is_cancelled(void * flag) { return flag && __atomic_load_n(static_cast<int *>(flag), __ATOMIC_ACQUIRE) != 0; }
+ 
+-extern "C" JNIEXPORT jlong JNICALL
+-Java_org_futo_inputmethod_latin_uix_cleanup_LocalLlm_nativeLoad(JNIEnv * env, jclass, jstring jpath, jint threads) {
+-    std::call_once(g_backend_once, [] { llama_backend_init(); });
+-    std::string path = jstr(env, jpath);
+-    llama_model_params mp = llama_model_default_params();
+-    mp.n_gpu_layers = 0;
+-    llama_model * model = llama_model_load_from_file(path.c_str(), mp);
+-    if (!model) { LOGE("failed to load %s", path.c_str()); return 0; }
++// (Re)creates the context when the current one is too small: long dictations get a bigger one, short ones stay cheap
++bool ensure_context(Session * s, int need) {
++    if (s->ctx && (int)llama_n_ctx(s->ctx) >= need) return true;
++    int size = MIN_CTX;
++    while (size < need) size *= 2;
++    if (size > MAX_CTX) return false;
++    if (s->ctx) { llama_free(s->ctx); s->ctx = nullptr; }
++    s->active.clear();
+     llama_context_params cp = llama_context_default_params();
+-    cp.n_ctx = 1024;
+-    cp.n_batch = 512;
+-    cp.n_threads = threads;
+-    cp.n_threads_batch = threads;
+-    llama_context * ctx = llama_init_from_model(model, cp);
+-    if (!ctx) { LOGE("failed to create context"); llama_model_free(model); return 0; }
+-    auto * s = new Session();
+-    s->model = model; s->ctx = ctx;
+-    LOGI("loaded %s (%d threads)", path.c_str(), threads);
+-    return reinterpret_cast<jlong>(s);
++    cp.n_ctx = size;
++    cp.n_batch = N_BATCH;
++    cp.n_threads = s->threads;
++    cp.n_threads_batch = s->threads;
++    s->ctx = llama_init_from_model(s->model, cp);
++    if (!s->ctx) LOGE("failed to create a context of %d tokens", size);
++    return s->ctx != nullptr;
+ }
+ 
+-extern "C" JNIEXPORT jstring JNICALL
+-Java_org_futo_inputmethod_latin_uix_cleanup_LocalLlm_nativeGenerate(JNIEnv * env, jclass, jlong handle, jstring jprompt, jint max_tokens) {
+-    auto * s = reinterpret_cast<Session *>(handle);
+-    if (!s) return nullptr;
+-    std::lock_guard<std::mutex> guard(s->lock);
+-    const llama_vocab * vocab = llama_model_get_vocab(s->model);
+-    std::string prompt = jstr(env, jprompt);
+-
+-    int n = -llama_tokenize(vocab, prompt.c_str(), (int32_t)prompt.size(), nullptr, 0, true, true);
+-    std::vector<llama_token> toks(n);
+-    if (llama_tokenize(vocab, prompt.c_str(), (int32_t)prompt.size(), toks.data(), n, true, true) < 0) return nullptr;
+-    if ((int)toks.size() + max_tokens > (int)llama_n_ctx(s->ctx)) { LOGE("prompt too long (%d tokens)", (int)toks.size()); return nullptr; }
+-
+-    llama_memory_clear(llama_get_memory(s->ctx), true);
+-    // prompt in chunks of n_batch
+-    for (size_t i = 0; i < toks.size(); i += 512) {
+-        int32_t len = (int32_t)std::min<size_t>(512, toks.size() - i);
+-        if (llama_decode(s->ctx, llama_batch_get_one(toks.data() + i, len)) != 0) { LOGE("prompt decode failed"); return nullptr; }
+-    }
+-    llama_sampler * smpl = llama_sampler_chain_init(llama_sampler_chain_default_params());
+-    llama_sampler_chain_add(smpl, llama_sampler_init_greedy());
+-    std::string out;
+-    char buf[256];
+-    for (int i = 0; i < max_tokens; i++) {
+-        llama_token t = llama_sampler_sample(smpl, s->ctx, -1);
+-        if (llama_vocab_is_eog(vocab, t)) break;
+-        int k = llama_token_to_piece(vocab, t, buf, sizeof(buf), 0, false);
+-        if (k > 0) out.append(buf, k);
+-        if (llama_decode(s->ctx, llama_batch_get_one(&t, 1)) != 0) { LOGE("decode failed"); break; }
+-    }
+-    llama_sampler_free(smpl);
+-    return to_jstring(env, out);
+-}
+-
+-extern "C" JNIEXPORT jboolean JNICALL
+-Java_org_futo_inputmethod_latin_uix_cleanup_LocalLlm_nativeSetAdapter(JNIEnv * env, jclass, jlong handle, jstring jpath) {
+-    auto * s = reinterpret_cast<Session *>(handle);
+-    if (!s) return JNI_FALSE;
+-    std::lock_guard<std::mutex> guard(s->lock);
+-    std::string path = jstr(env, jpath);
+-    if (path == s->active) return JNI_TRUE;
++bool set_adapter(Session * s, const std::string & path) {
++    if (path == s->active) return true;
+     llama_adapter_lora * adapter = nullptr;
+     if (!path.empty()) {
+         auto it = s->adapters.find(path);
+@@ -131,7 +118,7 @@ Java_org_futo_inputmethod_latin_uix_cleanup_LocalLlm_nativeSetAdapter(JNIEnv * e
+             adapter = it->second;
+         } else {
+             adapter = llama_adapter_lora_init(s->model, path.c_str());
+-            if (!adapter) { LOGE("failed to load adapter %s", path.c_str()); return JNI_FALSE; }
++            if (!adapter) { LOGE("failed to load adapter %s", path.c_str()); return false; }
+             s->adapters[path] = adapter;
+             LOGI("loaded adapter %s", path.c_str());
+         }
+@@ -139,17 +126,88 @@ Java_org_futo_inputmethod_latin_uix_cleanup_LocalLlm_nativeSetAdapter(JNIEnv * e
+     float scale = 1.0f;
+     if (llama_set_adapters_lora(s->ctx, adapter ? &adapter : nullptr, adapter ? 1 : 0, adapter ? &scale : nullptr) != 0) {
+         LOGE("failed to set adapter %s", path.c_str());
+-        return JNI_FALSE;
++        return false;
+     }
+-    llama_memory_clear(llama_get_memory(s->ctx), true);
+     s->active = path;
+-    return JNI_TRUE;
++    return true;
++}
++
++// True only when the model finished its answer; out is then complete
++bool generate(Session * s, const std::string & adapter, const std::string & prompt, int max_tokens, void * cancel, std::string & out) {
++    const llama_vocab * vocab = llama_model_get_vocab(s->model);
++    const int n = -llama_tokenize(vocab, prompt.c_str(), (int32_t)prompt.size(), nullptr, 0, true, true);
++    if (n <= 0) return false;
++    std::vector<llama_token> toks(n);
++    if (llama_tokenize(vocab, prompt.c_str(), (int32_t)prompt.size(), toks.data(), n, true, true) != n) return false;
++    // the cleaned text is about as long as the dictated one, which is part of the prompt
++    const int budget = std::min(max_tokens, n + n / 4 + 32);
++    if (!ensure_context(s, n + budget)) { LOGE("text too long (%d tokens)", n); return false; }
++    if (!set_adapter(s, adapter)) return false;
++
++    llama_memory_clear(llama_get_memory(s->ctx), true);
++    llama_set_abort_callback(s->ctx, is_cancelled, cancel);
++    struct ClearAbort { llama_context * c; ~ClearAbort() { llama_set_abort_callback(c, nullptr, nullptr); } } clear_abort{s->ctx};
++
++    for (int i = 0; i < n; i += N_BATCH) {
++        if (is_cancelled(cancel)) return false;
++        if (llama_decode(s->ctx, llama_batch_get_one(toks.data() + i, std::min(N_BATCH, n - i))) != 0) return false;
++    }
++    llama_sampler * smpl = llama_sampler_chain_init(llama_sampler_chain_default_params());
++    struct FreeSampler { llama_sampler * p; ~FreeSampler() { llama_sampler_free(p); } } free_sampler{smpl};
++    llama_sampler_chain_add(smpl, llama_sampler_init_greedy());
++    char buf[256];
++    for (int i = 0; i < budget; i++) {
++        if (is_cancelled(cancel)) return false;
++        llama_token t = llama_sampler_sample(smpl, s->ctx, -1);
++        if (llama_vocab_is_eog(vocab, t)) return true;
++        const int k = llama_token_to_piece(vocab, t, buf, sizeof(buf), 0, false);
++        if (k < 0) return false;
++        out.append(buf, k);
++        if (llama_decode(s->ctx, llama_batch_get_one(&t, 1)) != 0) return false;
++    }
++    LOGE("no end of text within %d tokens", budget);
++    return false;
++}
++
++}  // namespace
++
++extern "C" JNIEXPORT jlong JNICALL
++Java_org_futo_inputmethod_latin_uix_cleanup_LocalLlm_nativeLoad(JNIEnv * env, jclass, jstring jpath, jint threads) {
++    try {
++        std::call_once(g_backend_once, [] { llama_backend_init(); });
++        const std::string path = jstr(env, jpath);
++        llama_model_params mp = llama_model_default_params();
++        mp.n_gpu_layers = 0;
++        auto s = std::make_unique<Session>();
++        s->threads = threads;
++        s->model = llama_model_load_from_file(path.c_str(), mp);
++        if (!s->model) { LOGE("failed to load %s", path.c_str()); return 0; }
++        if (!ensure_context(s.get(), MIN_CTX)) return 0;
++        LOGI("loaded %s (%d threads)", path.c_str(), threads);
++        return reinterpret_cast<jlong>(s.release());
++    } catch (const std::exception & e) {  // e.g. out of memory: must not cross JNI
++        LOGE("load: %s", e.what());
++        return 0;
++    }
++}
++
++extern "C" JNIEXPORT jstring JNICALL
++Java_org_futo_inputmethod_latin_uix_cleanup_LocalLlm_nativeGenerate(
++        JNIEnv * env, jclass, jlong handle, jstring jadapter, jstring jprompt, jint max_tokens, jobject jcancel) {
++    auto * s = reinterpret_cast<Session *>(handle);
++    if (!s) return nullptr;
++    try {
++        void * cancel = jcancel ? env->GetDirectBufferAddress(jcancel) : nullptr;
++        std::string out;
++        if (!generate(s, jstr(env, jadapter), jstr(env, jprompt), max_tokens, cancel, out)) return nullptr;
++        return to_jstring(env, out);
++    } catch (const std::exception & e) {
++        LOGE("generate: %s", e.what());
++        return nullptr;
++    }
+ }
+ 
+ extern "C" JNIEXPORT void JNICALL
+ Java_org_futo_inputmethod_latin_uix_cleanup_LocalLlm_nativeFree(JNIEnv *, jclass, jlong handle) {
+-    auto * s = reinterpret_cast<Session *>(handle);
+-    if (!s) return;
+-    { std::lock_guard<std::mutex> guard(s->lock); llama_free(s->ctx); llama_model_free(s->model); }
+-    delete s;
++    delete reinterpret_cast<Session *>(handle);
+ }
+diff --git a/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/RecognizerView.kt b/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/RecognizerView.kt
+index 5a973c626..0dc33087e 100644
+--- a/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/RecognizerView.kt
++++ b/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/RecognizerView.kt
+@@ -68,6 +68,9 @@ interface RecognizerViewListener {
+ 
+     fun partialResult(result: String)
+ 
++    // Called before finished() with the language the transcript is in
++    fun languageDetected(language: Language) {}
++
+     // Return true if a permission modal was shown, otherwise return false
+     fun requestPermission(onGranted: () -> Unit, onRejected: () -> Unit): Boolean
+ 
+@@ -169,7 +172,7 @@ class RecognizerView(
+         }
+ 
+         override fun languageDetected(language: Language) {
+-            // TODO
++            listener.languageDetected(language)
+         }
+ 
+         override fun modelLoadingFailed() {
+diff --git a/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/ggml/WhisperGGML.kt b/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/ggml/WhisperGGML.kt
+index 5ec14a525..46478fa56 100644
+--- a/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/ggml/WhisperGGML.kt
++++ b/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/ggml/WhisperGGML.kt
+@@ -33,6 +33,10 @@ class WhisperGGML(
+ 
+     private var partialResultCallback: (String) -> Unit = { }
+ 
++    /** Whisper code ("el") of the language detected in the last successful infer() */
++    @Volatile var lastLanguage: String? = null
++        private set
++
+     @Keep
+     private fun invokePartialResult(text: String) {
+         partialResultCallback(text.trim())
+@@ -69,25 +73,30 @@ class WhisperGGML(
+             }
+ 
+         } else {
++            lastLanguage = detectedLanguageNative(handle)
+             return@withContext result
+         }
+     }
+ 
++    @Synchronized  // with close(), which must not free the model in the middle of this
+     fun cancel() {
+         if(handle == 0L) return
+         cancelNative(handle)
+     }
+ 
+     suspend fun close() = withContext(inferenceContext) {
+-        if(handle != 0L) {
+-            closeNative(handle)
++        synchronized(this@WhisperGGML) {
++            if(handle != 0L) {
++                closeNative(handle)
++            }
++            handle = 0L
+         }
+-        handle = 0L
+     }
+ 
+     private external fun openNative(path: String): Long
+     private external fun openFromBufferNative(buffer: Buffer): Long
+     private external fun inferNative(handle: Long, samples: FloatArray, prompt: String, languages: Array<String>, bailLanguages: Array<String>, decodingMode: Int, suppressNonSpeechTokens: Boolean): String
++    private external fun detectedLanguageNative(handle: Long): String?
+     private external fun cancelNative(handle: Long)
+     private external fun closeNative(handle: Long)
+ }
+\ No newline at end of file
+diff --git a/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/types/ModelData.kt b/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/types/ModelData.kt
+index aedb6fa61..64137ed65 100644
+--- a/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/types/ModelData.kt
++++ b/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/types/ModelData.kt
+@@ -42,6 +42,9 @@ interface ModelLoader {
+     fun loadGGML(context: Context): WhisperGGML
+ 
+     fun key(context: Context): Any
++
++    /** Changes when the model behind [key] is replaced by another one. */
++    fun version(context: Context): Any = Unit
+ }
+ 
+ internal class ModelBuiltInAsset(
+@@ -127,4 +130,8 @@ public class ModelFileFile(
+     override fun key(context: Context): Any {
+         return "File${file.absolutePath}"
+     }
++
++    override fun version(context: Context): Any {
++        return file.length() to file.lastModified()
++    }
+ }
+diff --git a/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/whisper/ModelManager.kt b/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/whisper/ModelManager.kt
+index 5a092fd32..c32693e13 100644
+--- a/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/whisper/ModelManager.kt
++++ b/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/whisper/ModelManager.kt
+@@ -1,36 +1,58 @@
+ package org.futo.voiceinput.shared.whisper
+ 
+ import android.content.Context
++import kotlinx.coroutines.CoroutineScope
++import kotlinx.coroutines.NonCancellable
++import kotlinx.coroutines.launch
++import kotlinx.coroutines.withContext
+ import org.futo.voiceinput.shared.ggml.WhisperGGML
++import org.futo.voiceinput.shared.ggml.inferenceContext
+ import org.futo.voiceinput.shared.types.ModelLoader
+ 
+ 
+ class ModelManager(
+     val context: Context
+ ) {
+-    private val loadedModels: HashMap<Any, WhisperGGML> = hashMapOf()
++    private class Loaded(val version: Any, val model: WhisperGGML)
+ 
++    // Loading (background), cancelling (main) and cleaning up can overlap. Every access holds this map's lock, but never
++    // while loading or closing, as those are slow. Whoever takes a model out of the map closes it.
++    private val loadedModels: HashMap<Any, Loaded> = hashMapOf()
++
++    @Synchronized  // one load at a time, so the same model isn't loaded twice
+     fun obtainModel(model: ModelLoader): WhisperGGML {
+         val key = model.key(context)
+-        if (!loadedModels.contains(key)) {
+-            loadedModels[key] = model.loadGGML(context)
++        val version = model.version(context)
++        val replaced = synchronized(loadedModels) {
++            loadedModels[key]?.let { if (it.version == version) return it.model }
++            loadedModels.remove(key)
++        }
++        // the file was replaced (e.g. by another size): free the old model once the inference thread is done with it
++        replaced?.model?.let {
++            it.cancel()
++            CoroutineScope(inferenceContext).launch { it.close() }
+         }
+ 
+-        return loadedModels[key]!!
++        return model.loadGGML(context).also {
++            synchronized(loadedModels) { loadedModels[key] = Loaded(version, it) }
++        }
+     }
+ 
+     fun cancelAll() {
+-        loadedModels.forEach {
+-            it.value.cancel()
+-        }
++        synchronized(loadedModels) { loadedModels.values.map { it.model } }.forEach { it.cancel() }
+     }
+ 
+-    suspend fun cleanUp() {
+-        for (model in loadedModels.entries) {
+-            model.value.cancel()
+-            model.value.close()
++    /**
++     * Closes the models loaded when this is called. One loaded meanwhile is already for the next voice input. Not
++     * cancellable: once out of the map, a model that isn't closed here (e.g. the keyboard is shut down) never is.
++     */
++    suspend fun cleanUp() = withContext(NonCancellable) {
++        val models = synchronized(loadedModels) {
++            loadedModels.values.map { it.model }.also { loadedModels.clear() }
++        }
++        models.forEach {
++            it.cancel()
++            it.close()
+         }
+-
+-        loadedModels.clear()
+     }
+ }
+diff --git a/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/whisper/MultiModelRunner.kt b/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/whisper/MultiModelRunner.kt
+index a0fc917f5..ac0a324a7 100644
+--- a/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/whisper/MultiModelRunner.kt
++++ b/voiceinput-shared/src/main/java/org/futo/voiceinput/shared/whisper/MultiModelRunner.kt
+@@ -6,6 +6,7 @@ import kotlinx.coroutines.coroutineScope
+ import kotlinx.coroutines.launch
+ import org.futo.voiceinput.shared.ggml.BailLanguageException
+ import org.futo.voiceinput.shared.ggml.DecodingMode
++import org.futo.voiceinput.shared.ggml.WhisperGGML
+ import org.futo.voiceinput.shared.ggml.InferenceCancelledException
+ import org.futo.voiceinput.shared.types.InferenceState
+ import org.futo.voiceinput.shared.types.Language
+@@ -78,7 +79,7 @@ class MultiModelRunner(
+                 partialResultCallback = {
+                     callback.partialResult(it)
+                 }
+-            )
++            ).also { reportLanguage(primaryModel, callback) }
+         } catch(e: BailLanguageException) {
+             callback.updateStatus(InferenceState.SwitchingModel)
+             val language = getLanguageFromWhisperString(e.language)
+@@ -96,12 +97,16 @@ class MultiModelRunner(
+                 partialResultCallback = {
+                     callback.partialResult(it)
+                 }
+-            )
++            ).also { reportLanguage(specificModel, callback) }
+         }
+ 
+         return@coroutineScope result
+     }
+ 
++    private fun reportLanguage(model: WhisperGGML, callback: ModelInferenceCallback) {
++        model.lastLanguage?.let { getLanguageFromWhisperString(it) }?.let { callback.languageDetected(it) }
++    }
++
+     fun cancelAll() {
+         modelManager.cancelAll()
+     }
