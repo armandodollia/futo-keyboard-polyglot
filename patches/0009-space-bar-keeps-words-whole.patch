@@ -1,5 +1,5 @@
 diff --git a/java/res/values/strings-spacebar.xml b/java/res/values/strings-spacebar.xml
-index 3a777cbf1..f1a21268a 100644
+index 3a777cbf1..d180c4808 100644
 --- a/java/res/values/strings-spacebar.xml
 +++ b/java/res/values/strings-spacebar.xml
 @@ -1,12 +1,12 @@
@@ -7,24 +7,42 @@ index 3a777cbf1..f1a21268a 100644
  <resources>
      <string name="space_bar_touch_area">Space bar touch area</string>
 -    <string name="space_bar_touch_area_subtitle">Taps just above the space bar type a space instead of the letter above it. The gap is the space between that letter and the space bar. Percentages are of a key\'s height. Pick a smaller option if you get extra spaces</string>
-+    <string name="space_bar_touch_area_subtitle">Taps just above the space bar type a space instead of the letter above it. The gap is the space between that letter and the space bar. Percentages are of a key\'s height. Pick a smaller option if you get extra spaces inside words</string>
++    <string name="space_bar_touch_area_subtitle">Taps just above the space bar type a space instead of the letter above it. Up to Normal, a letter that can continue your word keeps its key. The gap is the strip between that letter and the space bar. Percentages are of a key\'s height. Pick a smaller option if you get extra spaces</string>
      <string name="space_bar_touch_area_off">Off (stock FUTO)</string>
      <string name="space_bar_touch_area_smallest">Smallest (half the gap)</string>
-     <string name="space_bar_touch_area_smaller">Smaller (the gap only)</string>
+-    <string name="space_bar_touch_area_smaller">Smaller (the gap only)</string>
 -    <string name="space_bar_touch_area_small">Small (gap, plus a bit more after a complete word unless the letter can continue it)</string>
 -    <string name="space_bar_touch_area_normal">Normal (gap, +33% after a complete word)</string>
 -    <string name="space_bar_touch_area_larger">Larger (+15% of a key)</string>
 -    <string name="space_bar_touch_area_largest">Largest (+30% of a key)</string>
-+    <string name="space_bar_touch_area_small">Small (gap, +15% after a complete word unless the letter can continue it)</string>
-+    <string name="space_bar_touch_area_normal">Normal (gap, +33% after a complete word unless the letter can continue it)</string>
-+    <string name="space_bar_touch_area_larger">Larger (+15% even if the letter can continue the word, splits some words)</string>
-+    <string name="space_bar_touch_area_largest">Largest (+30% even if the letter can continue the word, splits more words)</string>
++    <string name="space_bar_touch_area_smaller">Smaller (the gap)</string>
++    <string name="space_bar_touch_area_small">Small (the gap, and 25% after a finished word)</string>
++    <string name="space_bar_touch_area_normal">Normal (the gap, and 33% after a finished word)</string>
++    <string name="space_bar_touch_area_larger">Larger (like Normal, and at least 15% unless the letter continues an unfinished word, adds extra spaces)</string>
++    <string name="space_bar_touch_area_largest">Largest (like Normal, and at least 30% unless the letter continues an unfinished word, adds many extra spaces)</string>
  </resources>
 diff --git a/java/src/org/futo/inputmethod/keyboard/KeyDetector.java b/java/src/org/futo/inputmethod/keyboard/KeyDetector.java
-index d2d15b706..f93e97479 100644
+index d2d15b706..2e38891ce 100644
 --- a/java/src/org/futo/inputmethod/keyboard/KeyDetector.java
 +++ b/java/src/org/futo/inputmethod/keyboard/KeyDetector.java
-@@ -161,13 +161,16 @@ public class KeyDetector {
+@@ -16,6 +16,7 @@
+ 
+ package org.futo.inputmethod.keyboard;
+ 
++import org.futo.inputmethod.accessibility.AccessibilityUtils;
+ import org.futo.inputmethod.latin.common.Constants;
+ import org.futo.inputmethod.latin.settings.Settings;
+ import org.futo.inputmethod.latin.settings.SettingsValues;
+@@ -115,7 +116,7 @@ public class KeyDetector {
+ 
+         if(mBoostedCodePoints != null && !mBoostedCodePoints.isEmpty()) {
+             for (final Key key : mKeyboard.getNearestKeys(touchX, touchY)) {
+-                if (mBoostedCodePoints.contains(key.getCode())) {
++                if (isBoosted(key.getCode())) {
+                     // Using min distance to edge for boosted codepoints,
+                     // versus min distance to center for non boosted ones.
+                     final float distance = key.distanceToEdge(touchX, touchY);
+@@ -161,18 +162,22 @@ public class KeyDetector {
  
      /**
       * Taps just above the space bar type a space: part or all of the gap between the bottom letter row and the space
@@ -41,15 +59,34 @@ index d2d15b706..f93e97479 100644
 -     *   -4 off (stock), -3 half the gap, -2 the gap, -1 the gap + 15% at a complete word unless the letter under the
 -     *   finger could also continue the word, 0 the gap + 33% at a complete word, 15/30 the gap + that % always
 -     *   (and 33% at a complete word).
-+     *   -4 off (stock), -3 half the gap, -2 the gap, -1 the gap + 15% after a complete word, 0 the gap + 33% after a
-+     *   complete word, 15/30 the same and also that % where a letter could continue a complete word or nothing is
-+     *   known about the word.
++     *   -4 off (stock), -3 half the gap, -2 the gap, -1 the gap + 25% after a complete word, 0 the gap + 33% after a
++     *   complete word, 15/30 the same and at least that % everywhere but on a letter that continues an unfinished word.
++     * Stock key boosting (above) already gives space the gap and about 17% after a complete word, at every level.
       */
      @Nullable
      private Key detectSpaceBarBand(final int touchX, final int touchY, final SettingsValues settingsValues) {
-@@ -205,17 +208,13 @@ public class KeyDetector {
+         final int level = settingsValues.mSpaceBarTouchAreaPercent;
+-        if (level <= -4) {
++        // TalkBack reads out the key under the finger, which has to match the key's bounds
++        if (level <= -4 || AccessibilityUtils.getInstance().isTouchExplorationEnabled()) {
+             return null;
+         }
+         // The space bar below the finger (some layouts have two)
+@@ -187,7 +192,7 @@ public class KeyDetector {
+         if (spaceKey == null) {
+             return null;
+         }
+-        final boolean spaceBoosted = mBoostedCodePoints != null && mBoostedCodePoints.contains(Constants.CODE_SPACE);
++        final boolean spaceBoosted = isBoosted(Constants.CODE_SPACE);
+         // Nothing below reaches further up than this
+         final float maxBand = Math.max(level / 100.0f, 0.33f);
+         if (touchY < spaceKey.getY() - spaceKey.getVerticalGap() - maxBand * mKeyboard.mMostCommonKeyHeight) {
+@@ -203,24 +208,26 @@ public class KeyDetector {
+             if (Character.isDigit(code) || settingsValues.isWordConnector(code) || !settingsValues.isWordCodePoint(code)) {
+                 return null;
              }
-             letterIsBoosted |= mBoostedCodePoints != null && mBoostedCodePoints.contains(code);
+-            letterIsBoosted |= mBoostedCodePoints != null && mBoostedCodePoints.contains(code);
++            letterIsBoosted |= isBoosted(code);
          }
 -        float gapFraction = 1.0f;
 -        float bandFraction;
@@ -68,7 +105,133 @@ index d2d15b706..f93e97479 100644
 +        final float gapFraction = level == -3 ? 0.5f : 1.0f;
 +        float bandFraction = Math.max(level / 100.0f, 0.0f);
 +        if (spaceBoosted && !letterIsBoosted && level >= -1) {
-+            bandFraction = Math.max(bandFraction, level == -1 ? 0.15f : 0.33f);
++            bandFraction = Math.max(bandFraction, level == -1 ? 0.25f : 0.33f);
          }
          final int band = (int) (spaceKey.getVerticalGap() * gapFraction + bandFraction * mKeyboard.mMostCommonKeyHeight);
          return touchY >= spaceKey.getY() - band ? spaceKey : null;
+     }
+ 
++    /** Whether this key would continue the word. The set is in lowercase, the keys aren't with shift or caps lock on. */
++    private boolean isBoosted(final int code) {
++        return mBoostedCodePoints != null
++                && (mBoostedCodePoints.contains(code) || mBoostedCodePoints.contains(Character.toLowerCase(code)));
++    }
++
+     public void updateBoostedCodePoints(@Nullable Set<Integer> validNextCodePoints) {
+         mBoostedCodePoints = validNextCodePoints;
+     }
+diff --git a/native/jni/src/suggest/core/suggest.cpp b/native/jni/src/suggest/core/suggest.cpp
+index d543111a5..48d157382 100644
+--- a/native/jni/src/suggest/core/suggest.cpp
++++ b/native/jni/src/suggest/core/suggest.cpp
+@@ -16,6 +16,9 @@
+ 
+ #include "suggest/core/suggest.h"
+ 
++#include <algorithm>
++#include <vector>
++
+ #include "dictionary/interface/dictionary_structure_with_buffer_policy.h"
+ #include "dictionary/property/word_attributes.h"
+ #include "suggest/core/dicnode/dic_node.h"
+@@ -29,6 +32,7 @@
+ #include "suggest/core/result/suggestions_output_utils.h"
+ #include "suggest/core/session/dic_traverse_session.h"
+ #include "suggest/core/suggest_options.h"
++#include "utils/char_utils.h"
+ #include "utils/profiler.h"
+ #include "src/suggest/core/dictionary/itrie.h"
+ 
+@@ -474,7 +478,7 @@ void processGetValidNextCodePoints(
+         int *outputCodePoints,
+         int outputCodePointSize
+ ) {
+-    if(inputCodePointSize == 0) return;
++    if(inputCodePointSize <= 0) return;
+ 
+     traverseSession->resetCache(0, 0);
+ 
+@@ -485,46 +489,53 @@ void processGetValidNextCodePoints(
+             &rootNode);
+ 
+ 
+-    std::unique_ptr<DicNode> activeNode = std::make_unique<DicNode>(rootNode);
++    // The input is in lowercase and often typed without accents, so follow every spelling in the dictionary that differs
++    // only in case or accents: "den" is also the start of "Denver"
++    std::vector<DicNode> activeNodes { rootNode };
+     DicNodeVector childDicNodes;
+-    bool nodeFound = false;
+     for(int depth = 0; depth < inputCodePointSize; depth++) {
+-        childDicNodes.clear();
+-        DicNodeUtils::getAllChildDicNodes(activeNode.get(),
+-            traverseSession->getDictionaryStructurePolicy(), &childDicNodes);
+-
+-        nodeFound = false;
+-        int size = childDicNodes.getSizeAndLock();
+-        for(int i=0; i<size; ++i) {
+-            DicNode *const childDicNode = childDicNodes[i];
+-            if(childDicNode->getNodeCodePoint() == inputCodePoints[depth]) {
+-                activeNode = std::make_unique<DicNode>(*childDicNode);
+-                nodeFound = true;
++        std::vector<DicNode> nextNodes;
++        for(DicNode &activeNode : activeNodes) {
++            childDicNodes.clear();
++            DicNodeUtils::getAllChildDicNodes(&activeNode,
++                traverseSession->getDictionaryStructurePolicy(), &childDicNodes);
++
++            const int size = childDicNodes.getSizeAndLock();
++            for(int i = 0; i < size; ++i) {
++                const int codePoint = childDicNodes[i]->getNodeCodePoint();
++                if(codePoint == inputCodePoints[depth]
++                        || CharUtils::toLowerCase(codePoint) == inputCodePoints[depth]
++                        || CharUtils::toBaseLowerCase(codePoint) == inputCodePoints[depth]) {
++                    nextNodes.push_back(*childDicNodes[i]);
++                }
+             }
+         }
+ 
+-
+-        if(!nodeFound) break;
++        activeNodes = std::move(nextNodes);
++        if(activeNodes.empty()) return;
+     }
+ 
+-    if(nodeFound) {
+-        // Search succeeded up to final codepoint, now find valid next codepoints
+-        childDicNodes.clear();
+-        DicNodeUtils::getAllChildDicNodes(activeNode.get(),
+-            traverseSession->getDictionaryStructurePolicy(), &childDicNodes);
+-
+-        int head = 0;
+-
+-        if(activeNode->isTerminalDicNode()) {
+-            outputCodePoints[head++] = ' ';
++    // Search succeeded up to final codepoint, now find valid next codepoints
++    int head = 0;
++    const auto addCodePoint = [&](const int codePoint) {
++        if(head < outputCodePointSize
++                && std::find(outputCodePoints, outputCodePoints + head, codePoint) == outputCodePoints + head) {
++            outputCodePoints[head++] = codePoint;
+         }
++    };
+ 
+-        int size = childDicNodes.getSizeAndLock();
+-        for(int i=0; i<size; ++i) {
+-            DicNode *const childDicNode = childDicNodes[i];
++    for(DicNode &activeNode : activeNodes) {
++        if(activeNode.isTerminalDicNode()) addCodePoint(' ');
++
++        childDicNodes.clear();
++        DicNodeUtils::getAllChildDicNodes(&activeNode,
++            traverseSession->getDictionaryStructurePolicy(), &childDicNodes);
+ 
+-            outputCodePoints[head++] = childDicNode->getNodeCodePoint();
+-            if(head == outputCodePointSize) break;
++        const int size = childDicNodes.getSizeAndLock();
++        for(int i = 0; i < size; ++i) {
++            const int codePoint = childDicNodes[i]->getNodeCodePoint();
++            addCodePoint(CharUtils::toLowerCase(codePoint));
++            addCodePoint(CharUtils::toBaseLowerCase(codePoint));
+         }
+     }
+ }

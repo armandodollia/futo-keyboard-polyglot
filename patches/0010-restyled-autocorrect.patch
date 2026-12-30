@@ -1,0 +1,63 @@
+diff --git a/native/jni/org_futo_inputmethod_latin_xlm_LanguageModel.cpp b/native/jni/org_futo_inputmethod_latin_xlm_LanguageModel.cpp
+index 55517e9a7..f426dbf0e 100644
+--- a/native/jni/org_futo_inputmethod_latin_xlm_LanguageModel.cpp
++++ b/native/jni/org_futo_inputmethod_latin_xlm_LanguageModel.cpp
+@@ -233,6 +233,24 @@ bool isExactMatch(const std::string &a, const std::string &b){
+     return preprocess(a) == preprocess(b);
+ }
+ 
++// Whether a result that isExactMatch() is the typed word as typed: only an apostrophe or the case of the first letter may
++// differ ("dont" - "don't", "paris" - "Paris"). Otherwise a hyphen or space was added or other capitals changed
++// ("Atill" - "A-Till", "Dood" - "DOOD").
++bool isSameSpelling(const std::string &result, const std::string &typed) {
++    auto preprocess = [](const std::string &str) -> std::vector<int32_t> {
++        std::vector<int32_t> cps;
++        for(uint32_t cp : safe_codepoints_from_utf8(str)) {
++            if(cp != '\'') cps.push_back((int32_t)cp);
++        }
++        // results can end in a space
++        while(!cps.empty() && cps.back() == ' ') cps.pop_back();
++        if(!cps.empty()) cps[0] = codepoint_to_lower(cps[0]);
++        return cps;
++    };
++
++    return preprocess(result) == preprocess(typed);
++}
++
+ bool isTokenMixRoughlyEqual(const TokenMix &a, const TokenMix &b) {
+     return (a.mixes[0].token == b.mixes[0].token) && std::abs(a.mixes[0].weight - b.mixes[0].weight) < EPS &&
+             (a.mixes[1].token == b.mixes[1].token) && std::abs(a.mixes[1].weight - b.mixes[1].weight) < EPS &&
+@@ -1294,17 +1312,24 @@ namespace latinime {
+             //    AKLOGI("LanguageModel correction %.2f [%s] -> [%s]", result.first, partialWordString.c_str(), result.second.c_str());
+             //}
+ 
+-            // Exact match rule
+-            bool hasExactMatch = false;
++            // Exact match rule: results that are the typed word beat every other one. A restyled one ("A-Till" for
++            // "Atill") only counts if the model finds it plausible, at least half as likely as its best result. It used
++            // to win at 0.02%, over "Still" at 74%.
++            float bestProbability = 0.0f;
+             for(const auto &result : results) {
+-                if(isExactMatch(result.second, partialWordString)) {
+-                    hasExactMatch = true;
+-                }
++                bestProbability = std::max(bestProbability, result.first);
++            }
++
++            std::vector<bool> isTypedWord;
++            for(const auto &result : results) {
++                isTypedWord.push_back(isExactMatch(result.second, partialWordString)
++                        && (isSameSpelling(result.second, partialWordString) || result.first * 2.0f >= bestProbability));
+             }
+-            if(hasExactMatch){
+-                for(auto &result : results) {
+-                    if(!isExactMatch(result.second, partialWordString)) {
+-                        result.first -= 1.0f;
++
++            if(std::find(isTypedWord.begin(), isTypedWord.end(), true) != isTypedWord.end()) {
++                for(size_t i = 0; i < results.size(); i++) {
++                    if(!isTypedWord[i]) {
++                        results[i].first -= 1.0f;
+                     }
+                 }
+             }

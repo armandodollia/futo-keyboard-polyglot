@@ -9,7 +9,7 @@ free, non-commercial sharing.
 - **Transformer autocorrect and prediction in any alphabet:** Greek, Albanian (ë, ç), Cyrillic and others (patch 0001).
 - **Dictation cleanup:** after voice input, an LLM tidies the transcript or turns rambling into a short message, on a
   server you run, on the phone itself, or both in parallel (patches 0002 and 0003).
-- **Space bar touch area:** taps just above the space bar type a space instead of b/v/n (patch 0007).
+- **Space bar touch area:** taps just above the space bar type a space instead of b/v/n (patches 0007 and 0009).
 - **Training tooling** (`training/`): the typing model, voice model, dictionary and cleanup model for a new language.
 
 Languages built with it so far: Greek and Albanian (typing model, voice model, dictionary) and a Greek/Albanian/English
@@ -94,34 +94,52 @@ languages, a shared base (1.0 GB, downloaded once) works with a small file (abou
 - **Dialects:** a file can be for one region (es-MX). The keyboard's region picks it, or you choose under Dictation
   cleanup when a language has more than one.
 
-### 0007: Space bar touch area
+### 0007 and 0009: Space bar touch area
 
-`patches/0007-space-bar-touch-area.patch`. Near-misses on the space bar used to type the letter above it (usually b):
+`patches/0007-space-bar-touch-area.patch` and `patches/0009-space-bar-keeps-words-whole.patch`. Near-misses on the space
+bar used to type the letter above it (usually b):
 
-- **The gap above the space bar now types a space.** Stock FUTO gives the gap between the bottom letter row and the
-  space bar to the letter above it. Keys above it that aren't letters (shift, digits, symbols) keep their whole area.
-- **When the word you typed is complete**, the lower part of the letters directly above the space bar also types a
-  space, but only for a letter that can't continue the word: after "the", a low v is a space, a low n is still an n
-  ("then").
-- **Letters that continue the word keep their key** (0009): their whole key in the middle of a word, all but the gap
-  after a complete one. Before that, about the lower 40% of a visible c/v/b/n/m became a space after every complete word,
-  which cut words in two ("and" → "a d", "have" → "ha e") where autocorrect couldn't repair them.
-- **Setting:** Settings → Predictive text → *Space bar touch area*. "Directly above" means the gap and letter area
-  right over the space bar; nothing else on the keyboard changes.
+- **The gap above the space bar types a space.** Stock FUTO gives the gap between the bottom letter row and the space bar
+  to the letter above it. Keys above it that aren't letters (shift, digits, symbols) keep their whole area.
+- **After a finished word**, the lower part of a letter above the space bar also types a space, if that letter can't
+  continue the word. After "the", a low v is a space and a low n is still an n ("then").
+- **Letters that continue the word keep their key** (0009). In the middle of a word that includes the gap below them.
+  Until rev 13 the lower third of these letters became a space after every finished word, which cut words in two
+  ("and" → "a d", "have" → "ha e") where autocorrect couldn't repair them.
+- **Names, accents and capitals count too** (0009). The keyboard looks up which letters can come next in the dictionaries.
+  Stock FUTO missed words it only has with a capital ("London"), words typed without their accents, and all typing with
+  Caps Lock on. This lookup also drives FUTO's "Smart key-hit detection", so other keys are hit better there as well.
+- **When nothing is known about the word**, only the first column of the table applies: at the start of a word, right
+  after a backspace, in fields without autocorrect, with "Smart key-hit detection" off, while an accessibility service
+  is on, and for words in no dictionary.
+- **Off with TalkBack**, which reads out the key under your finger.
+- **Setting:** Settings → Predictive text → *Space bar touch area*. It only affects the letters right above the space bar.
 
-  | Option | Gap above the space bar | Extra once the typed word is complete, if the letter can't continue it |
+  | Option | Types a space, unless the letter continues an unfinished word | After a finished word that the letter can't continue |
   |---|---|---|
-  | Off | stock FUTO (gap goes to the letter) | none |
-  | Smallest | half the gap | none |
-  | Smaller | the gap | none |
-  | Small | the gap | +15% of a key |
-  | Normal (default) | the gap | +33% of a key |
-  | Larger / Largest | the gap | +33% of a key, and +15% / +30% even if the letter can continue the word |
+  | Off | nothing extra | the gap and about 17% of a key (stock FUTO) |
+  | Smallest | half the gap | as Off |
+  | Smaller | the gap | as Off |
+  | Small | the gap | the gap and 25% of a key |
+  | Normal (default) | the gap | the gap and 33% of a key |
+  | Larger | the gap and 15% of a key | as Normal |
+  | Largest | the gap and 30% of a key | as Normal |
 
-  Larger and Largest split some words ("and" → "a d"). If you still get extra spaces inside words, pick Smallest or Off.
+  Larger and Largest add spaces at the start of words and split some words ("and" → "a d"). If you still get extra spaces,
+  pick Smallest or Off.
 - **Token-mix fix (with patch 0001):** a letter key the typing model has no token for (ë or ç next to an English model)
   is dropped from a tap's key mix and the next-nearest key takes its place, as in stock FUTO, instead of keeping an
   empty slot.
+
+### 0010: Autocorrect to a restyled typo
+
+`patches/0010-restyled-autocorrect.patch`. The typing model's suggestions that spell the typed word win over all others,
+so that a correctly typed word isn't replaced. Stock FUTO also counted a suggestion that only adds a hyphen or a space or
+changes capitals, however unlikely. At the start of a sentence "Atill" became "A-Till" (0.02% likely) instead of "Still"
+(74%). Now such a suggestion only counts if the model finds it at least half as likely as its best one. Only adding an
+apostrophe ("dont" → "don't") or only changing the first capital ("paris" → "Paris") works as before.
+
+Reported to FUTO as [futo-org/android-keyboard#2431](https://github.com/futo-org/android-keyboard/issues/2431).
 
 ### The build
 
