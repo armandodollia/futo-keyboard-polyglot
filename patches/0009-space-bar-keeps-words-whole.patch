@@ -1,0 +1,74 @@
+diff --git a/java/res/values/strings-spacebar.xml b/java/res/values/strings-spacebar.xml
+index 3a777cbf1..f1a21268a 100644
+--- a/java/res/values/strings-spacebar.xml
++++ b/java/res/values/strings-spacebar.xml
+@@ -1,12 +1,12 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+     <string name="space_bar_touch_area">Space bar touch area</string>
+-    <string name="space_bar_touch_area_subtitle">Taps just above the space bar type a space instead of the letter above it. The gap is the space between that letter and the space bar. Percentages are of a key\'s height. Pick a smaller option if you get extra spaces</string>
++    <string name="space_bar_touch_area_subtitle">Taps just above the space bar type a space instead of the letter above it. The gap is the space between that letter and the space bar. Percentages are of a key\'s height. Pick a smaller option if you get extra spaces inside words</string>
+     <string name="space_bar_touch_area_off">Off (stock FUTO)</string>
+     <string name="space_bar_touch_area_smallest">Smallest (half the gap)</string>
+     <string name="space_bar_touch_area_smaller">Smaller (the gap only)</string>
+-    <string name="space_bar_touch_area_small">Small (gap, plus a bit more after a complete word unless the letter can continue it)</string>
+-    <string name="space_bar_touch_area_normal">Normal (gap, +33% after a complete word)</string>
+-    <string name="space_bar_touch_area_larger">Larger (+15% of a key)</string>
+-    <string name="space_bar_touch_area_largest">Largest (+30% of a key)</string>
++    <string name="space_bar_touch_area_small">Small (gap, +15% after a complete word unless the letter can continue it)</string>
++    <string name="space_bar_touch_area_normal">Normal (gap, +33% after a complete word unless the letter can continue it)</string>
++    <string name="space_bar_touch_area_larger">Larger (+15% even if the letter can continue the word, splits some words)</string>
++    <string name="space_bar_touch_area_largest">Largest (+30% even if the letter can continue the word, splits more words)</string>
+ </resources>
+diff --git a/java/src/org/futo/inputmethod/keyboard/KeyDetector.java b/java/src/org/futo/inputmethod/keyboard/KeyDetector.java
+index d2d15b706..f93e97479 100644
+--- a/java/src/org/futo/inputmethod/keyboard/KeyDetector.java
++++ b/java/src/org/futo/inputmethod/keyboard/KeyDetector.java
+@@ -161,13 +161,16 @@ public class KeyDetector {
+ 
+     /**
+      * Taps just above the space bar type a space: part or all of the gap between the bottom letter row and the space
+-     * bar (which otherwise belongs to the letter above it, often b), plus a band of the letter row that can grow while
+-     * the word typed so far is complete (space is a boosted next key). Only directly above a space bar, and only where
+-     * the key under the finger is a letter: function keys, digits and symbols above it keep their whole area.
++     * bar (which otherwise belongs to the letter above it, often b), plus a band of the letter row after a complete
++     * word. Only directly above a space bar, and only where the key under the finger is a letter: function keys, digits
++     * and symbols above it keep their whole area.
++     * A letter that continues the word (a boosted next key) keeps its whole key in the middle of a word, and only gives
++     * up the gap after a complete one: most short words also start longer ones ("a" - "and", "in" - "into"), so a band
++     * there would cut those words in two, and autocorrect can't join them again.
+      * "Space bar touch area" levels (Settings.PREF_SPACE_BAR_TOUCH_AREA):
+-     *   -4 off (stock), -3 half the gap, -2 the gap, -1 the gap + 15% at a complete word unless the letter under the
+-     *   finger could also continue the word, 0 the gap + 33% at a complete word, 15/30 the gap + that % always
+-     *   (and 33% at a complete word).
++     *   -4 off (stock), -3 half the gap, -2 the gap, -1 the gap + 15% after a complete word, 0 the gap + 33% after a
++     *   complete word, 15/30 the same and also that % where a letter could continue a complete word or nothing is
++     *   known about the word.
+      */
+     @Nullable
+     private Key detectSpaceBarBand(final int touchX, final int touchY, final SettingsValues settingsValues) {
+@@ -205,17 +208,13 @@ public class KeyDetector {
+             }
+             letterIsBoosted |= mBoostedCodePoints != null && mBoostedCodePoints.contains(code);
+         }
+-        float gapFraction = 1.0f;
+-        float bandFraction;
+-        if (level == -3) {
+-            gapFraction = 0.5f;
+-            bandFraction = 0.0f;
+-        } else if (level == -2) {
+-            bandFraction = 0.0f;
+-        } else if (level == -1) {
+-            bandFraction = spaceBoosted && !letterIsBoosted ? 0.15f : 0.0f;
+-        } else {
+-            bandFraction = Math.max(level / 100.0f, spaceBoosted ? 0.33f : 0.0f);
++        if (letterIsBoosted && !spaceBoosted) {
++            return null;
++        }
++        final float gapFraction = level == -3 ? 0.5f : 1.0f;
++        float bandFraction = Math.max(level / 100.0f, 0.0f);
++        if (spaceBoosted && !letterIsBoosted && level >= -1) {
++            bandFraction = Math.max(bandFraction, level == -1 ? 0.15f : 0.33f);
+         }
+         final int band = (int) (spaceKey.getVerticalGap() * gapFraction + bandFraction * mKeyboard.mMostCommonKeyHeight);
+         return touchY >= spaceKey.getY() - band ? spaceKey : null;

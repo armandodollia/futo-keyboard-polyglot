@@ -100,21 +100,25 @@ languages, a shared base (1.0 GB, downloaded once) works with a small file (abou
 
 - **The gap above the space bar now types a space.** Stock FUTO gives the gap between the bottom letter row and the
   space bar to the letter above it. Keys above it that aren't letters (shift, digits, symbols) keep their whole area.
-- **When the word you typed is complete** (space is a valid next key for "Smart key-hit detection"), the lower third of
-  the letters directly above the space bar also types a space. Stock FUTO let a boosted b beat a boosted space there.
+- **When the word you typed is complete**, the lower part of the letters directly above the space bar also types a
+  space, but only for a letter that can't continue the word: after "the", a low v is a space, a low n is still an n
+  ("then").
+- **Letters that continue the word keep their key** (0009): their whole key in the middle of a word, all but the gap
+  after a complete one. Before that, about the lower 40% of a visible c/v/b/n/m became a space after every complete word,
+  which cut words in two ("and" → "a d", "have" → "ha e") where autocorrect couldn't repair them.
 - **Setting:** Settings → Predictive text → *Space bar touch area*. "Directly above" means the gap and letter area
   right over the space bar; nothing else on the keyboard changes.
 
-  | Option | Gap above the space bar | Extra once the typed word is complete |
+  | Option | Gap above the space bar | Extra once the typed word is complete, if the letter can't continue it |
   |---|---|---|
   | Off | stock FUTO (gap goes to the letter) | none |
   | Smallest | half the gap | none |
   | Smaller | the gap | none |
-  | Small | the gap | +15% of a key, only if the letter under the finger can't continue the word |
+  | Small | the gap | +15% of a key |
   | Normal (default) | the gap | +33% of a key |
-  | Larger / Largest | gap + 15% / + 30% of a key | +33% |
+  | Larger / Largest | the gap | +33% of a key, and +15% / +30% even if the letter can continue the word |
 
-  If you get extra spaces when continuing a complete word ("in" → "inn"), pick Small or smaller.
+  Larger and Largest split some words ("and" → "a d"). If you still get extra spaces inside words, pick Smallest or Off.
 - **Token-mix fix (with patch 0001):** a letter key the typing model has no token for (ë or ç next to an English model)
   is dropped from a tap's key mix and the next-nearest key takes its place, as in stock FUTO, instead of keeping an
   empty slot.
