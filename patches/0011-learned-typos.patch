@@ -1,0 +1,943 @@
+diff --git a/java/src/org/futo/inputmethod/engine/general/GeneralIME.kt b/java/src/org/futo/inputmethod/engine/general/GeneralIME.kt
+index 1df934a86..cddb48e85 100644
+--- a/java/src/org/futo/inputmethod/engine/general/GeneralIME.kt
++++ b/java/src/org/futo/inputmethod/engine/general/GeneralIME.kt
+@@ -58,7 +58,8 @@ interface WordLearner {
+         ngramContext: NgramContext,
+         timestamp: Long,
+         blockOffensive: Boolean,
+-        importance: Int
++        importance: Int,
++        isInsisted: Boolean // the user chose the word over its correction
+     )
+ 
+     fun removeFromHistory(
+@@ -136,7 +137,8 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
+         ngramContext: NgramContext,
+         timestamp: Long,
+         blockOffensive: Boolean,
+-        importance: Int
++        importance: Int,
++        isInsisted: Boolean // the user chose the word over its correction
+     ) {
+         val isWordBlacklisted = SuggestionBlacklist.getCapitalVariants(word, settings.current.mLocale).any { !suggestionBlacklist.isWordOk(it) }
+         if(isWordBlacklisted) return
+@@ -144,7 +146,7 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
+         dictionaryFacilitator.addToUserHistory(
+             word, wasCapitalized,
+             ngramContext, timestamp,
+-            blockOffensive
++            blockOffensive, isInsisted
+         )
+ 
+         if (settings.current.mTransformerPredictionEnabled) {
+diff --git a/java/src/org/futo/inputmethod/latin/BinaryDictionary.java b/java/src/org/futo/inputmethod/latin/BinaryDictionary.java
+index a20c9d80d..97407178f 100644
+--- a/java/src/org/futo/inputmethod/latin/BinaryDictionary.java
++++ b/java/src/org/futo/inputmethod/latin/BinaryDictionary.java
+@@ -184,6 +184,7 @@ public final class BinaryDictionary extends Dictionary {
+     private static native int getFormatVersionNative(long dict);
+     private static native int getProbabilityNative(long dict, int[] word);
+     private static native int getMaxProbabilityOfExactMatchesNative(long dict, int[] word);
++    private static native int getWordCountNative(long dict, int[] word);
+     private static native int getNgramProbabilityNative(long dict, int[][] prevWordCodePointArrays,
+             boolean[] isBeginningOfSentenceArray, int[] word);
+     private static native void getWordPropertyNative(long dict, int[] word,
+@@ -403,6 +404,17 @@ public final class BinaryDictionary extends Dictionary {
+         return getMaxProbabilityOfExactMatchesNative(mNativeDict, codePoints);
+     }
+ 
++    /**
++     * How often the word was added to a dictionary that learns words.
++     * NOT_A_PROBABILITY (-1) if it isn't in the dictionary, lower if the dictionary has no counts.
++     */
++    public int getWordCount(final String word) {
++        if (TextUtils.isEmpty(word)) {
++            return NOT_A_PROBABILITY;
++        }
++        return getWordCountNative(mNativeDict, StringUtils.toCodePointArray(word));
++    }
++
+     @UsedForTesting
+     public boolean isValidNgram(final NgramContext ngramContext, final String word) {
+         return getNgramProbability(ngramContext, word) != NOT_A_PROBABILITY;
+diff --git a/java/src/org/futo/inputmethod/latin/DictionaryFacilitator.java b/java/src/org/futo/inputmethod/latin/DictionaryFacilitator.java
+index aa49975e3..ae394aa84 100644
+--- a/java/src/org/futo/inputmethod/latin/DictionaryFacilitator.java
++++ b/java/src/org/futo/inputmethod/latin/DictionaryFacilitator.java
+@@ -158,9 +158,13 @@ public interface DictionaryFacilitator {
+ 
+     Locale getMostConfidentLocale();
+ 
++    /**
++     * @param isInsisted whether the user chose the word over its correction. It is then learned so
++     * well that it isn't corrected again.
++     */
+     void addToUserHistory(final String suggestion, final boolean wasAutoCapitalized,
+                           @Nonnull final NgramContext ngramContext, final long timeStampInSeconds,
+-                          final boolean blockPotentiallyOffensive);
++                          final boolean blockPotentiallyOffensive, final boolean isInsisted);
+ 
+     void unlearnFromUserHistory(final String word,
+             @Nonnull final NgramContext ngramContext, final long timeStampInSeconds,
+diff --git a/java/src/org/futo/inputmethod/latin/DictionaryFacilitatorImpl.java b/java/src/org/futo/inputmethod/latin/DictionaryFacilitatorImpl.java
+index 05912dcfe..73d96dab7 100644
+--- a/java/src/org/futo/inputmethod/latin/DictionaryFacilitatorImpl.java
++++ b/java/src/org/futo/inputmethod/latin/DictionaryFacilitatorImpl.java
+@@ -39,6 +39,7 @@ import org.futo.inputmethod.latin.settings.Settings;
+ import org.futo.inputmethod.latin.settings.SettingsValues;
+ import org.futo.inputmethod.latin.settings.SettingsValuesForSuggestion;
+ import org.futo.inputmethod.latin.utils.ExecutorUtils;
++import org.futo.inputmethod.latin.utils.LearnedTypos;
+ import org.futo.inputmethod.latin.utils.SuggestionResults;
+ 
+ import java.io.File;
+@@ -51,6 +52,7 @@ import java.util.HashSet;
+ import java.util.List;
+ import java.util.Locale;
+ import java.util.Map;
++import java.util.Set;
+ import java.util.concurrent.ConcurrentHashMap;
+ import java.util.concurrent.CountDownLatch;
+ import java.util.concurrent.TimeUnit;
+@@ -680,7 +682,7 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+ 
+     public void addToUserHistory(final String suggestion, final boolean wasAutoCapitalized,
+             @Nonnull final NgramContext ngramContext, final long timeStampInSeconds,
+-            final boolean blockPotentiallyOffensive) {
++            final boolean blockPotentiallyOffensive, final boolean isInsisted) {
+         // Update the spelling cache before learning. Words that are not yet added to user history
+         // and appear in no other language model are not considered valid.
+         putWordIntoValidSpellingWordCache("addToUserHistory", suggestion);
+@@ -691,13 +693,22 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+         DictionaryGroup mostConfidentDictionary = findDictionaryGroupWithLocale(mDictionaryGroups,
+                 getMostConfidentLocale());
+         if(mostConfidentDictionary == null) return;
+-        if(mostConfidentDictionary.mConfidence == 0 && mDictionaryGroups.size() > 1) return;
++        final boolean isAnyLanguageRecognized =
++                mostConfidentDictionary.mConfidence != 0 || mDictionaryGroups.size() == 1;
++        // A word the user insists on is learned even if no language was recognized yet
++        if (!isAnyLanguageRecognized && !isInsisted) return;
+         for (int i = 0; i < words.length; i++) {
+-            final String currentWord = words[i];
+-            final boolean wasCurrentWordAutoCapitalized = i == 0 && wasAutoCapitalized;
++            boolean wasCurrentWordAutoCapitalized = i == 0 && wasAutoCapitalized;
++            String currentWord = words[i];
++            if (!isAnyLanguageRecognized && wasCurrentWordAutoCapitalized) {
++                // onWordCommitted just found it in no dictionary, so it isn't a name that needs its
++                // capital. Looking it up again could mean waiting for a busy dictionary again.
++                currentWord = currentWord.toLowerCase(mostConfidentDictionary.mLocale);
++                wasCurrentWordAutoCapitalized = false;
++            }
+             addWordToUserHistory(mostConfidentDictionary, ngramContextForCurrentWord, currentWord,
+                     wasCurrentWordAutoCapitalized, (int) timeStampInSeconds,
+-                    blockPotentiallyOffensive);
++                    blockPotentiallyOffensive, isInsisted);
+             ngramContextForCurrentWord =
+                     ngramContextForCurrentWord.getNextNgramContext(new WordInfo(currentWord));
+         }
+@@ -728,7 +739,8 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+ 
+     private void addWordToUserHistory(final DictionaryGroup dictionaryGroup,
+             final NgramContext ngramContext, final String word, final boolean wasAutoCapitalized,
+-            final int timeStampInSeconds, final boolean blockPotentiallyOffensive) {
++            final int timeStampInSeconds, final boolean blockPotentiallyOffensive,
++            final boolean isInsisted) {
+         final ExpandableBinaryDictionary userHistoryDictionary =
+                 dictionaryGroup.getSubDict(Dictionary.TYPE_USER_HISTORY);
+         if (userHistoryDictionary == null || !isForLocale(userHistoryDictionary.mLocale)) {
+@@ -774,7 +786,13 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+         // We don't add words with 0-frequency (assuming they would be profanity etc.).
+         final boolean isValid = maxFreq > 0;
+         UserHistoryDictionary.addToDictionary(userHistoryDictionary, ngramContext, secondWord,
+-                isValid, timeStampInSeconds);
++                isValid, 1 /* count */, timeStampInSeconds);
++        if (isInsisted) {
++            // Together with the line above, as if the word was typed that many times
++            UserHistoryDictionary.addToDictionary(userHistoryDictionary,
++                    NgramContext.EMPTY_PREV_WORDS_INFO, secondWord, isValid,
++                    LearnedTypos.TRUSTED_TIMES_TYPED - 1, timeStampInSeconds);
++        }
+     }
+ 
+     private void removeWord(final String dictName, final String word) {
+@@ -837,6 +855,110 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+         }
+     }
+ 
++    /**
++     * What a typed word that is in no dictionary may be autocorrected to, based on how often the
++     * user typed it. Learned words, typos included, otherwise count as known from the second time.
++     *
++     * If the word looks like a typo of a word that the user types much more often, it is taken out
++     * of the learned suggestions, because while it is suggested it isn't autocorrected.
++     *
++     * This runs on every key, so it never waits for a dictionary. If one is busy, the word stays.
++     *
++     * @return null for no change, also if the word was typed only once. Otherwise, in lower case,
++     * the words that it is one slip away from and that the user types much more often, and those
++     * that it is a known misspelling of. If no word is typed more often, all words that it is one
++     * letter off. That only matters after other words than the ones it was learned after, because
++     * there it is still suggested. Empty if there are none either, if the word was typed often
++     * enough to count as intended, or if a dictionary is busy.
++     */
++    @Nullable
++    private Set<String> getAllowedCorrections(final String typedWord,
++            final ArrayList<SuggestedWordInfo> mainSuggestions,
++            final ArrayList<SuggestedWordInfo> learnedSuggestions, final Locale locale,
++            final Keyboard keyboard) {
++        // A quote at the end may be part of the word (goin') or not
++        final String word = typedWord.substring(0,
++                typedWord.length() - StringUtils.getTrailingSingleQuotesCount(typedWord));
++        final Set<String> spellings = getSpellings(word, locale);
++        spellings.addAll(getSpellings(typedWord, locale));
++        final Set<String> corrections = new HashSet<>();
++        final Integer timesTyped = getTimesTyped(spellings, true /* isUnknownWord */);
++        if (timesTyped == null) return corrections;
++        if (timesTyped < 2) return null;
++        boolean isAnyDictionaryBusy = false;
++        for (final DictionaryGroup dictionaryGroup : mDictionaryGroups) {
++            for (final String dictType : ALL_DICTIONARY_TYPES) {
++                final Dictionary dictionary = dictionaryGroup.getDict(dictType);
++                if (dictionary == null || Dictionary.TYPE_USER_HISTORY.equals(dictType)) continue;
++                if (dictionary instanceof ExpandableBinaryDictionary) {
++                    final Boolean isKnown = ((ExpandableBinaryDictionary) dictionary)
++                            .containsAnyWithoutWaiting(spellings);
++                    if (isKnown == null) {
++                        isAnyDictionaryBusy = true;
++                    } else if (isKnown) {
++                        return null;
++                    }
++                } else {
++                    for (final String spelling : spellings) {
++                        if (dictionary.isValidWord(spelling)) return null;
++                    }
++                }
++            }
++        }
++        if (isAnyDictionaryBusy || timesTyped >= LearnedTypos.TRUSTED_TIMES_TYPED) {
++            return corrections;
++        }
++
++        final Set<String> frequentCorrections = new HashSet<>();
++        final Set<String> correctSpellings = new HashSet<>();
++        for (final SuggestedWordInfo info : mainSuggestions) {
++            // The dictionary itself lists some misspellings, such as alot
++            final boolean isMisspelling = info.isKindOf(SuggestedWordInfo.KIND_WHITELIST)
++                    || LearnedTypos.isOnlyApostropheOff(word, info.mWord, locale);
++            if (!isMisspelling && !LearnedTypos.isOneLetterOff(word, info.mWord, locale)) continue;
++            corrections.add(info.mWord.toLowerCase(locale));
++            if (isMisspelling) correctSpellings.add(info.mWord.toLowerCase(locale));
++            if (!LearnedTypos.isOneSlip(word, info.mWord, locale, keyboard)) continue;
++            final Integer correctionTimesTyped =
++                    getTimesTyped(getSpellings(info.mWord, locale), false /* isUnknownWord */);
++            if (correctionTimesTyped == null) return new HashSet<>();
++            if (correctionTimesTyped >= timesTyped * LearnedTypos.MIN_RATIO) {
++                frequentCorrections.add(info.mWord.toLowerCase(locale));
++            }
++        }
++        if (frequentCorrections.isEmpty()) return corrections;
++        learnedSuggestions.removeIf(
++                info -> spellings.contains(info.mWord.toLowerCase(locale)));
++        frequentCorrections.addAll(correctSpellings);
++        return frequentCorrections;
++    }
++
++    /** The word as it is, in lower case, and as it looks at the start of a sentence. */
++    private static Set<String> getSpellings(final String word, final Locale locale) {
++        final String lowerCased = word.toLowerCase(locale);
++        final Set<String> spellings = new HashSet<>();
++        spellings.add(word);
++        spellings.add(lowerCased);
++        spellings.add(StringUtils.capitalizeFirstCodePoint(lowerCased, locale));
++        return spellings;
++    }
++
++    /** How often the word was typed in all languages. Null if a dictionary is busy. */
++    @Nullable
++    private Integer getTimesTyped(final Set<String> spellings, final boolean isUnknownWord) {
++        int total = 0;
++        for (final DictionaryGroup dictionaryGroup : mDictionaryGroups) {
++            final ExpandableBinaryDictionary history =
++                    dictionaryGroup.getSubDict(Dictionary.TYPE_USER_HISTORY);
++            if (history == null) continue;
++            final Integer timesTyped =
++                    history.getTimesTypedWithoutWaiting(spellings, isUnknownWord);
++            if (timesTyped == null) return null;
++            total += timesTyped;
++        }
++        return total;
++    }
++
+     // TODO: Revise the way to fusion suggestion results.
+     @Override
+     @Nonnull public SuggestionResults getSuggestionResults(ComposedData composedData,
+@@ -900,6 +1022,11 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+             }
+         }
+ 
++        // A typo is learned in the language that was in use, which may be another one than that of
++        // the word it was meant to be. So the learned words come last, once the suggestions of all
++        // languages are known.
++        final ArrayList<SuggestedWordInfo> mainSuggestions = new ArrayList<>();
++        final ArrayList<SuggestedWordInfo> learnedSuggestions = new ArrayList<>();
+         for(DictionaryGroup dictionaryGroup : mDictionaryGroups) {
+             for (final String dictType : ALL_DICTIONARY_TYPES) {
+                 final Dictionary dictionary = dictionaryGroup.getDict(dictType);
+@@ -912,12 +1039,28 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+                                 proximityInfoHandle, settingsValuesForSuggestion, sessionId,
+                                 weightForLocale, weightOfLangModelVsSpatialModel);
+                 if (null == dictionarySuggestions) continue;
++                if (Dictionary.TYPE_USER_HISTORY.equals(dictType)) {
++                    learnedSuggestions.addAll(dictionarySuggestions);
++                    continue;
++                }
++                if (Dictionary.TYPE_MAIN.equals(dictType)) {
++                    mainSuggestions.addAll(dictionarySuggestions);
++                }
+                 suggestionResults.addAll(dictionarySuggestions);
+                 if (null != suggestionResults.mRawSuggestions) {
+                     suggestionResults.mRawSuggestions.addAll(dictionarySuggestions);
+                 }
+             }
+         }
++
++        if (!composedData.mIsBatchMode) {
++            suggestionResults.mAllowedCorrections = getAllowedCorrections(composedData.mTypedWord,
++                    mainSuggestions, learnedSuggestions, getPrimaryLocale(), keyboard);
++        }
++        suggestionResults.addAll(learnedSuggestions);
++        if (null != suggestionResults.mRawSuggestions) {
++            suggestionResults.mRawSuggestions.addAll(learnedSuggestions);
++        }
+         return suggestionResults;
+     }
+ 
+diff --git a/java/src/org/futo/inputmethod/latin/ExpandableBinaryDictionary.java b/java/src/org/futo/inputmethod/latin/ExpandableBinaryDictionary.java
+index f87ab8ab9..95b07ef81 100644
+--- a/java/src/org/futo/inputmethod/latin/ExpandableBinaryDictionary.java
++++ b/java/src/org/futo/inputmethod/latin/ExpandableBinaryDictionary.java
+@@ -36,6 +36,7 @@ import org.futo.inputmethod.latin.utils.WordInputEventForPersonalization;
+ 
+ import java.io.File;
+ import java.util.ArrayList;
++import java.util.Collection;
+ import java.util.HashMap;
+ import java.util.Locale;
+ import java.util.Map;
+@@ -525,6 +526,46 @@ abstract public class ExpandableBinaryDictionary extends Dictionary {
+         return false;
+     }
+ 
++    /** Whether one of the words is in this dictionary. Doesn't wait: null if it is busy. */
++    @Nullable
++    public Boolean containsAnyWithoutWaiting(final Collection<String> words) {
++        if (!mLock.readLock().tryLock()) return null;
++        try {
++            if (mBinaryDictionary == null) return null;
++            for (final String word : words) {
++                if (mBinaryDictionary.isInDictionary(word)) return true;
++            }
++            return false;
++        } finally {
++            mLock.readLock().unlock();
++        }
++    }
++
++    /**
++     * How often these spellings of a word were typed, in a dictionary that learns words. Doesn't
++     * wait: null if it is busy. 0 if it isn't loaded.
++     *
++     * @param isUnknownWord whether the word is in no other dictionary. The stored count of such a
++     * word is one lower, because the first time only adds it.
++     */
++    @Nullable
++    public Integer getTimesTypedWithoutWaiting(final Collection<String> spellings,
++            final boolean isUnknownWord) {
++        if (!mLock.readLock().tryLock()) return null;
++        try {
++            if (mBinaryDictionary == null) return 0;
++            int timesTyped = 0;
++            for (final String spelling : spellings) {
++                final int count = mBinaryDictionary.getWordCount(spelling);
++                if (count < 0) continue;
++                timesTyped += isUnknownWord ? count + 1 : count;
++            }
++            return timesTyped;
++        } finally {
++            mLock.readLock().unlock();
++        }
++    }
++
+     protected boolean isInDictionaryLocked(final String word) {
+         if (mBinaryDictionary == null) return false;
+         return mBinaryDictionary.isInDictionary(word);
+diff --git a/java/src/org/futo/inputmethod/latin/Suggest.java b/java/src/org/futo/inputmethod/latin/Suggest.java
+index 310544bc8..8357d1bdc 100644
+--- a/java/src/org/futo/inputmethod/latin/Suggest.java
++++ b/java/src/org/futo/inputmethod/latin/Suggest.java
+@@ -267,7 +267,8 @@ public final class Suggest {
+                 // form to allow auto-correcting to it in this language. For details of how this
+                 // is determined, see #isAllowedByAutoCorrectionWithSpaceFilter.
+                 // TODO: this should not have its own logic here but be handled by the dictionary.
+-                hasAutoCorrection = isAllowedByAutoCorrectionWithSpaceFilter(firstSuggestion);
++                hasAutoCorrection = isAllowedByAutoCorrectionWithSpaceFilter(firstSuggestion)
++                        && suggestionResults.isCorrectionAllowed(firstSuggestion.mWord, locale);
+             }
+         }
+ 
+@@ -301,11 +302,13 @@ public final class Suggest {
+ 
+         final boolean isTypedWordValid = firstOcurrenceOfTypedWordInSuggestions > -1
+                 || (!resultsArePredictions && !allowsToBeAutoCorrected);
+-        return new SuggestedWords(suggestionsList,
++        final SuggestedWords suggestedWords = new SuggestedWords(suggestionsList,
+                 suggestionResults.mRawSuggestions, typedWordInfo,
+                 isTypedWordValid,
+                 hasAutoCorrection /* willAutoCorrect */,
+                 false /* isObsoleteSuggestions */, inputStyle, sequenceNumber);
++        suggestedWords.mAllowedCorrections = suggestionResults.mAllowedCorrections;
++        return suggestedWords;
+     }
+ 
+     // Returns whether the provided codepoint should trigger an autocorrection
+diff --git a/java/src/org/futo/inputmethod/latin/SuggestedWords.java b/java/src/org/futo/inputmethod/latin/SuggestedWords.java
+index ce923ceb9..84aca4bf4 100644
+--- a/java/src/org/futo/inputmethod/latin/SuggestedWords.java
++++ b/java/src/org/futo/inputmethod/latin/SuggestedWords.java
+@@ -26,6 +26,7 @@ import org.futo.inputmethod.latin.define.DebugFlags;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.HashSet;
++import java.util.Set;
+ 
+ import javax.annotation.Nonnull;
+ import javax.annotation.Nullable;
+@@ -73,6 +74,14 @@ public class SuggestedWords {
+ 
+     public final Integer mHighlightedCandidate;
+ 
++    /** See {@link org.futo.inputmethod.latin.utils.SuggestionResults#mAllowedCorrections}. */
++    @Nullable
++    public Set<String> mAllowedCorrections = null;
++
++    /** For a word that was autocorrected and touched again: what the user had typed. */
++    @Nullable
++    public String mWordBeforeCorrection = null;
++
+     public SuggestedWords(@Nonnull final ArrayList<SuggestedWordInfo> suggestedWordInfoList,
+             @Nullable final ArrayList<SuggestedWordInfo> rawSuggestions,
+             @Nullable final SuggestedWordInfo typedWordInfo,
+@@ -271,7 +280,11 @@ public class SuggestedWords {
+             newList.add(copy);
+         }
+ 
+-        return new SuggestedWords(newList, new ArrayList<>(), null, false, false, false, 0, 0);
++        final SuggestedWords copy =
++                new SuggestedWords(newList, new ArrayList<>(), null, false, false, false, 0, 0);
++        copy.mWordBeforeCorrection = mWillAutoCorrect && mTypedWordInfo != null
++                ? mTypedWordInfo.mWord : mWordBeforeCorrection;
++        return copy;
+     }
+ 
+     // non-final for testability.
+diff --git a/java/src/org/futo/inputmethod/latin/WordComposer.java b/java/src/org/futo/inputmethod/latin/WordComposer.java
+index 669617837..8b02bd37b 100644
+--- a/java/src/org/futo/inputmethod/latin/WordComposer.java
++++ b/java/src/org/futo/inputmethod/latin/WordComposer.java
+@@ -77,6 +77,9 @@ public final class WordComposer {
+     private int mCapsCount;
+     private int mDigitsCount;
+     private int mCapitalizedMode;
++    // The typed word the user chose over its correction, by undoing the correction or picking the
++    // typed word. If it is committed like this, it is learned as an intended word.
++    private String mInsistedWord = null;
+     // This is the number of code points entered so far. This is not limited to MAX_WORD_LENGTH.
+     // In general, this contains the size of mPrimaryKeyCodes, except when this is greater than
+     // MAX_WORD_LENGTH in which case mPrimaryKeyCodes only contain the first MAX_WORD_LENGTH
+@@ -137,6 +140,7 @@ public final class WordComposer {
+         mIsBatchMode = false;
+         mCursorPositionWithinWord = 0;
+         mIsAttachedToNonWord = false;
++        mInsistedWord = null;
+ 
+         if(alsoResetRejectedBatchSuggestion) mRejectedBatchModeSuggestion = null;
+         refreshTypedWordCache();
+@@ -375,6 +379,14 @@ public final class WordComposer {
+         return mCapsCount == size();
+     }
+ 
++    public void setInsistedWord(final String word) {
++        mInsistedWord = word;
++    }
++
++    public String getInsistedWord() {
++        return mInsistedWord;
++    }
++
+     public boolean wasShiftedNoLock() {
+         return mCapitalizedMode == CAPS_MODE_AUTO_SHIFTED
+                 || mCapitalizedMode == CAPS_MODE_MANUAL_SHIFTED;
+@@ -507,6 +519,7 @@ public final class WordComposer {
+         mCodePointSize = 0;
+         mIsOnlyFirstCharCapitalized = false;
+         mCapitalizedMode = CAPS_MODE_OFF;
++        mInsistedWord = null;
+         refreshTypedWordCache();
+         mAutoCorrection = null;
+         mCursorPositionWithinWord = 0;
+diff --git a/java/src/org/futo/inputmethod/latin/inputlogic/InputLogic.java b/java/src/org/futo/inputmethod/latin/inputlogic/InputLogic.java
+index fefc54baa..ff758650e 100644
+--- a/java/src/org/futo/inputmethod/latin/inputlogic/InputLogic.java
++++ b/java/src/org/futo/inputmethod/latin/inputlogic/InputLogic.java
+@@ -499,14 +499,19 @@ public final class InputLogic {
+             return inputTransaction;
+         }
+ 
++        final boolean isInsistedWord = suggestionInfo.isKindOf(SuggestedWordInfo.KIND_TYPED)
++                || suggestion.equals(suggestedWords.mWordBeforeCorrection);
++
+         // The logic for no auto-spaces is a little different, we need to stay in composing
+         // state. If the suggestion has spaces in it, then we have to compose the final word.
+         if(settingsValues.mAltSpacesMode == Settings.SPACES_MODE_NONE) {
+             insertSuggestionAndKeepComposing(settingsValues, suggestion, true);
++            if (isInsistedWord) mWordComposer.setInsistedWord(suggestion);
+             mConnection.endBatchEdit();
+             return inputTransaction;
+         }
+ 
++        if (isInsistedWord) mWordComposer.setInsistedWord(suggestion);
+         commitChosenWord(settingsValues, suggestion, LastComposedWord.COMMIT_TYPE_MANUAL_PICK,
+                 LastComposedWord.NOT_A_SEPARATOR, suggestionInfo.isKindOf(SuggestedWordInfo.KIND_TYPED) ? 3 : 1);
+         mConnection.endBatchEdit();
+@@ -1475,6 +1480,7 @@ public final class InputLogic {
+             if (mLastComposedWord.canRevertCommit()
+                     && inputTransaction.mSettingsValues.mBackspaceUndoesAutocorrect) {
+                 final String lastComposedWord = mLastComposedWord.mTypedWord;
++                final int capitalizedMode = mLastComposedWord.mCapitalizedMode;
+                 revertCommit(inputTransaction, inputTransaction.mSettingsValues);
+                 StatsUtils.onRevertAutoCorrect(mImeHelper.getContext(), lastComposedWord);
+                 StatsUtils.onWordCommitUserTyped(lastComposedWord, mWordComposer.isBatchMode());
+@@ -1484,7 +1490,7 @@ public final class InputLogic {
+                 //
+                 // Note: restartSuggestionsOnWordTouchedByCursor is already called for normal
+                 // (non-revert) backspace handling.
+-                if (inputTransaction.mSettingsValues.isSuggestionsEnabledPerUserSettings()
++                if (inputTransaction.mSettingsValues.needsToLookupSuggestions()
+                         && inputTransaction.mSettingsValues.mSpacingAndPunctuations
+                                 .currentLanguageHasSpaces
+                         && !mConnection.isCursorFollowedByWordCharacter(
+@@ -1494,6 +1500,11 @@ public final class InputLogic {
+                             inputTransaction,
+                             false /* forStartInput */, currentKeyboardScriptId);
+                     mSpaceState = spaceState;
++                    if (mWordComposer.isComposingWord()
++                            && lastComposedWord.equals(mWordComposer.getTypedWord())) {
++                        mWordComposer.setCapitalizedModeAtStartComposingTime(capitalizedMode);
++                        mWordComposer.setInsistedWord(lastComposedWord);
++                    }
+                 }
+                 return;
+             }
+@@ -2006,6 +2017,13 @@ public final class InputLogic {
+ 
+     private void performAdditionToUserHistoryDictionary(final SettingsValues settingsValues,
+             final String suggestion, @Nonnull final NgramContext ngramContext, final int importance) {
++        performAdditionToUserHistoryDictionary(settingsValues, suggestion, ngramContext, importance,
++                false /* isInsistedWord */);
++    }
++
++    private void performAdditionToUserHistoryDictionary(final SettingsValues settingsValues,
++            final String suggestion, @Nonnull final NgramContext ngramContext, final int importance,
++            final boolean isInsistedWord) {
+         // If correction is not enabled, we don't add words to the user history dictionary.
+         // That's to avoid unintended additions in some sensitive fields, or fields that
+         // expect to receive non-words.
+@@ -2022,7 +2040,11 @@ public final class InputLogic {
+ 
+         if (TextUtils.isEmpty(suggestion)) return;
+         final boolean wasAutoCapitalized =
+-                mWordComposer.wasAutoCapitalized() && !mWordComposer.isMostlyCaps();
++                (mWordComposer.wasAutoCapitalized() && !mWordComposer.isMostlyCaps())
++                // A word that was touched again has lost its auto-caps state
++                || (isInsistedWord && ngramContext.isBeginningOfSentenceContext()
++                        && StringUtils.getCapitalizationType(suggestion)
++                                == StringUtils.CAPITALIZE_FIRST);
+         final long timeStampInSeconds = TimeUnit.MILLISECONDS.toSeconds(
+                 System.currentTimeMillis());
+ 
+@@ -2030,7 +2052,7 @@ public final class InputLogic {
+ 
+         mIme.addToHistory(suggestion, wasAutoCapitalized,
+                 ngramContext, timeStampInSeconds, settingsValues.mBlockPotentiallyOffensive,
+-                importance);
++                importance, isInsistedWord);
+     }
+ 
+     private boolean ensureSuggestionStripCompleted(final SettingsValues settingsValues,
+@@ -2802,7 +2824,8 @@ public final class InputLogic {
+         }
+         // Add the word to the user history dictionary
+         mDictionaryFacilitator.onWordCommitted(chosenWord);
+-        performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext, importance);
++        performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext, importance,
++                chosenWord.equals(mWordComposer.getInsistedWord()));
+         if (DebugFlags.DEBUG_ENABLED) {
+             long runTimeMillis = System.currentTimeMillis() - startTimeMillis;
+             Log.d(TAG, "commitChosenWord() : " + runTimeMillis + " ms to run "
+diff --git a/java/src/org/futo/inputmethod/latin/personalization/UserHistoryDictionary.java b/java/src/org/futo/inputmethod/latin/personalization/UserHistoryDictionary.java
+index 66bab8696..0f1fa4149 100644
+--- a/java/src/org/futo/inputmethod/latin/personalization/UserHistoryDictionary.java
++++ b/java/src/org/futo/inputmethod/latin/personalization/UserHistoryDictionary.java
+@@ -93,16 +93,17 @@ public class UserHistoryDictionary extends ExpandableBinaryDictionary {
+      * @param ngramContext the n-gram context
+      * @param word the word the user inputted
+      * @param isValid whether the word is valid or not
++     * @param count how many times the word was inputted
+      * @param timestamp the timestamp when the word has been inputted
+      */
+     public static void addToDictionary(final ExpandableBinaryDictionary userHistoryDictionary,
+             @Nonnull final NgramContext ngramContext, final String word, final boolean isValid,
+-            final int timestamp) {
++            final int count, final int timestamp) {
+         if (word.length() > BinaryDictionary.DICTIONARY_MAX_WORD_LENGTH) {
+             return;
+         }
+         userHistoryDictionary.updateEntriesForWord(ngramContext, word,
+-                isValid, 1 /* count */, timestamp);
++                isValid, count, timestamp);
+     }
+ 
+     public static boolean forceUncleanClose = false;
+diff --git a/java/src/org/futo/inputmethod/latin/utils/LearnedTypos.java b/java/src/org/futo/inputmethod/latin/utils/LearnedTypos.java
+new file mode 100644
+index 000000000..8d8947c3c
+--- /dev/null
++++ b/java/src/org/futo/inputmethod/latin/utils/LearnedTypos.java
+@@ -0,0 +1,156 @@
++package org.futo.inputmethod.latin.utils;
++
++import org.futo.inputmethod.keyboard.Key;
++import org.futo.inputmethod.keyboard.Keyboard;
++
++import java.text.Normalizer;
++import java.util.Locale;
++
++import javax.annotation.Nonnull;
++import javax.annotation.Nullable;
++
++/**
++ * Tells typos the keyboard has learned apart from the user's own words.
++ *
++ * The user history learns every word that is committed, typos included, and a word that was learned
++ * twice is never autocorrected. A word that is in no dictionary and is one slip of the finger away
++ * from a word the user types much more often is therefore only trusted once it was typed often, or
++ * the user insisted on it.
++ */
++public final class LearnedTypos {
++    /** How often a word that looks like a typo has to be typed before it counts as intended. */
++    public static final int TRUSTED_TIMES_TYPED = 6;
++
++    /** How many times more often the user must have typed the real word than the typo. */
++    public static final int MIN_RATIO = 3;
++
++    private static final int MIN_LENGTH = 3;
++
++    private LearnedTypos() {
++        // Not instantiable
++    }
++
++    /** Whether only an apostrophe is missing, too much or in the wrong place, such as in dont. */
++    public static boolean isOnlyApostropheOff(@Nonnull final String word,
++            @Nonnull final String target, @Nonnull final Locale locale) {
++        return !word.equalsIgnoreCase(target)
++                && word.replace("'", "").toLowerCase(locale)
++                        .equals(target.replace("'", "").toLowerCase(locale));
++    }
++
++    /**
++     * Whether one letter, accent or apostrophe is wrong, missing or too much, or two letters are in
++     * the wrong order.
++     */
++    public static boolean isOneLetterOff(@Nonnull final String word, @Nonnull final String target,
++            @Nonnull final Locale locale) {
++        return isOneLetterOff(word, target, locale, null /* keyboard */);
++    }
++
++    /**
++     * Like {@link #isOneLetterOff}, but only if it can be a slip of the finger: a wrong or extra
++     * letter has to be on the same key or next to the right one.
++     */
++    public static boolean isOneSlip(@Nonnull final String word, @Nonnull final String target,
++            @Nonnull final Locale locale, @Nonnull final Keyboard keyboard) {
++        return isOneLetterOff(word, target, locale, keyboard);
++    }
++
++    private static boolean isOneLetterOff(final String word, final String target,
++            final Locale locale, @Nullable final Keyboard keyboard) {
++        final String typed = word.toLowerCase(locale);
++        final String meant = target.toLowerCase(locale);
++        if (isOnlyApostropheOff(typed, meant, locale)) {
++            return true;
++        }
++        final int typedLength = typed.length();
++        final int meantLength = meant.length();
++        if (typedLength < MIN_LENGTH || meantLength < MIN_LENGTH) {
++            return false;
++        }
++        int start = 0;
++        while (start < typedLength && start < meantLength
++                && typed.charAt(start) == meant.charAt(start)) {
++            start++;
++        }
++        int end = 0;
++        while (end < typedLength - start && end < meantLength - start
++                && typed.charAt(typedLength - 1 - end) == meant.charAt(meantLength - 1 - end)) {
++            end++;
++        }
++        final int typedRest = typedLength - start - end;
++        final int meantRest = meantLength - start - end;
++        if (typedRest == 0 && meantRest == 1) {
++            return isLetterOrAccent(meant.charAt(start));
++        }
++        if (typedRest == 1 && meantRest == 0) {
++            // An extra letter: the same key twice, or a key next to one of its neighbors
++            final char extra = typed.charAt(start);
++            return (start > 0 && areNeighbors(extra, typed.charAt(start - 1), locale, keyboard))
++                    || (start + 1 < typedLength
++                            && areNeighbors(extra, typed.charAt(start + 1), locale, keyboard));
++        }
++        if (typedRest == 1 && meantRest == 1) {
++            return areNeighbors(typed.charAt(start), meant.charAt(start), locale, keyboard);
++        }
++        // Two letters in the wrong order
++        return typedRest == 2 && meantRest == 2
++                && typed.charAt(start) == meant.charAt(start + 1)
++                && typed.charAt(start + 1) == meant.charAt(start);
++    }
++
++    /** Some languages write vowels as marks on a letter. */
++    private static boolean isLetterOrAccent(final char c) {
++        final int type = Character.getType(c);
++        return Character.isLetter(c) || type == Character.NON_SPACING_MARK
++                || type == Character.COMBINING_SPACING_MARK;
++    }
++
++    /**
++     * Whether two letters are on the same key (also with another accent) or on keys that touch.
++     * Without a keyboard any two letters will do.
++     */
++    private static boolean areNeighbors(final char first, final char second,
++            final Locale locale, @Nullable final Keyboard keyboard) {
++        if (first == second || withoutAccent(first) == withoutAccent(second)) {
++            return true;
++        }
++        if (!isLetterOrAccent(first) || !isLetterOrAccent(second)) {
++            return false;
++        }
++        if (keyboard == null) {
++            return true;
++        }
++        final Key firstKey = getKey(first, locale, keyboard);
++        final Key secondKey = getKey(second, locale, keyboard);
++        if (firstKey == null || secondKey == null) {
++            return false;
++        }
++        final int distanceX = Math.abs((firstKey.getX() + firstKey.getWidth() / 2)
++                - (secondKey.getX() + secondKey.getWidth() / 2));
++        final int distanceY = Math.abs(firstKey.getY() - secondKey.getY());
++        // Closer than 1.5 keys, for keys of different sizes by their average
++        return distanceX * 4 < (firstKey.getWidth() + secondKey.getWidth()) * 3
++                && distanceY * 2 < (firstKey.getHeight() + firstKey.getVerticalGap()) * 3;
++    }
++
++    private static Key getKey(final char letter, final Locale locale, final Keyboard keyboard) {
++        for (final char code : new char[] { letter, withoutAccent(letter) }) {
++            final Key key = keyboard.getKey(code);
++            if (key != null) return key;
++            // With Shift or Caps Lock on the keys are upper case
++            final Key upperCaseKey =
++                    keyboard.getKey(String.valueOf(code).toUpperCase(locale).codePointAt(0));
++            if (upperCaseKey != null) return upperCaseKey;
++        }
++        return null;
++    }
++
++    private static char withoutAccent(final char letter) {
++        final String parts = Normalizer.normalize(String.valueOf(letter), Normalizer.Form.NFD);
++        // Korean syllables also have several parts, but those are letters
++        return parts.length() > 1
++                && Character.getType(parts.charAt(1)) == Character.NON_SPACING_MARK
++                ? parts.charAt(0) : letter;
++    }
++}
+diff --git a/java/src/org/futo/inputmethod/latin/utils/SuggestionResults.java b/java/src/org/futo/inputmethod/latin/utils/SuggestionResults.java
+index 98896649a..c83f78ae6 100644
+--- a/java/src/org/futo/inputmethod/latin/utils/SuggestionResults.java
++++ b/java/src/org/futo/inputmethod/latin/utils/SuggestionResults.java
+@@ -17,13 +17,17 @@
+ package org.futo.inputmethod.latin.utils;
+ 
+ import androidx.annotation.NonNull;
++import androidx.annotation.Nullable;
+ 
+ import org.futo.inputmethod.latin.SuggestedWords.SuggestedWordInfo;
++import org.futo.inputmethod.latin.common.StringUtils;
+ import org.futo.inputmethod.latin.define.ProductionFlags;
+ 
+ import java.util.ArrayList;
+ import java.util.Collection;
+ import java.util.Comparator;
++import java.util.Locale;
++import java.util.Set;
+ import java.util.TreeSet;
+ 
+ /**
+@@ -38,6 +42,20 @@ public final class SuggestionResults extends TreeSet<SuggestedWordInfo> {
+     public final boolean mIsBeginningOfSentence;
+     public final boolean mFirstSuggestionExceedsConfidenceThreshold;
+     private final int mCapacity;
++    /**
++     * If not null, the typed word may only be autocorrected to one of these words, in lower case. If
++     * another word comes out on top, the typed word stays.
++     */
++    @Nullable
++    public Set<String> mAllowedCorrections = null;
++
++    public boolean isCorrectionAllowed(final String word, final Locale locale) {
++        if (mAllowedCorrections == null) return true;
++        // The quotes that the user typed after the word may have been added to the correction
++        final String withoutQuotes = word.substring(0,
++                word.length() - StringUtils.getTrailingSingleQuotesCount(word));
++        return mAllowedCorrections.contains(withoutQuotes.toLowerCase(locale));
++    }
+ 
+     public SuggestionResults(final int capacity, final boolean isBeginningOfSentence,
+             final boolean firstSuggestionExceedsConfidenceThreshold) {
+diff --git a/java/src/org/futo/inputmethod/latin/xlm/LanguageModelFacilitator.kt b/java/src/org/futo/inputmethod/latin/xlm/LanguageModelFacilitator.kt
+index 85d8481d1..47780c12d 100644
+--- a/java/src/org/futo/inputmethod/latin/xlm/LanguageModelFacilitator.kt
++++ b/java/src/org/futo/inputmethod/latin/xlm/LanguageModelFacilitator.kt
+@@ -240,6 +240,7 @@ public class LanguageModelFacilitator(
+ 
+         val suggestionResults = SuggestionResults(
+             14, values.ngramContext.isBeginningOfSentenceContext, false)
++        suggestionResults.mAllowedCorrections = suggestedWordsDict.mAllowedCorrections
+ 
+ 
+         val reweightedSuggestions = lmSuggestions.mapIndexedNotNull { i, it ->
+diff --git a/native/jni/org_futo_inputmethod_latin_BinaryDictionary.cpp b/native/jni/org_futo_inputmethod_latin_BinaryDictionary.cpp
+index 4d773503d..90ce7eec4 100644
+--- a/native/jni/org_futo_inputmethod_latin_BinaryDictionary.cpp
++++ b/native/jni/org_futo_inputmethod_latin_BinaryDictionary.cpp
+@@ -308,6 +308,16 @@ static jint latinime_BinaryDictionary_getMaxProbabilityOfExactMatches(
+             CodePointArrayView(codePoints, codePointCount));
+ }
+ 
++static jint latinime_BinaryDictionary_getWordCount(
++        JNIEnv *env, jclass clazz, jlong dict, jintArray word) {
++    Dictionary *dictionary = reinterpret_cast<Dictionary *>(dict);
++    if (!dictionary) return NOT_A_PROBABILITY;
++    const jsize codePointCount = env->GetArrayLength(word);
++    int codePoints[codePointCount];
++    env->GetIntArrayRegion(word, 0, codePointCount, codePoints);
++    return dictionary->getWordCount(CodePointArrayView(codePoints, codePointCount));
++}
++
+ static jint latinime_BinaryDictionary_getNgramProbability(JNIEnv *env, jclass clazz,
+         jlong dict, jobjectArray prevWordCodePointArrays, jbooleanArray isBeginningOfSentenceArray,
+         jintArray word) {
+@@ -714,6 +724,11 @@ static const JNINativeMethod sMethods[] = {
+         const_cast<char *>("(J[I)I"),
+         reinterpret_cast<void *>(latinime_BinaryDictionary_getMaxProbabilityOfExactMatches)
+     },
++    {
++        const_cast<char *>("getWordCountNative"),
++        const_cast<char *>("(J[I)I"),
++        reinterpret_cast<void *>(latinime_BinaryDictionary_getWordCount)
++    },
+     {
+         const_cast<char *>("getNgramProbabilityNative"),
+         const_cast<char *>("(J[[I[Z[I)I"),
+diff --git a/native/jni/src/dictionary/interface/dictionary_structure_with_buffer_policy.h b/native/jni/src/dictionary/interface/dictionary_structure_with_buffer_policy.h
+index ace48491d..54ade279a 100644
+--- a/native/jni/src/dictionary/interface/dictionary_structure_with_buffer_policy.h
++++ b/native/jni/src/dictionary/interface/dictionary_structure_with_buffer_policy.h
+@@ -104,6 +104,13 @@ class DictionaryStructureWithBufferPolicy {
+     virtual void getProperty(const char *const query, const int queryLength, char *const outResult,
+             const int maxResultLength) = 0;
+ 
++    // How often a word was added to a dictionary that learns words. NOT_A_PROBABILITY if it isn't in
++    // the dictionary. Much cheaper than getWordProperty(), which also exports all n-grams.
++    static const int WORD_COUNT_NOT_SUPPORTED = -2;
++    virtual int getWordCount(const CodePointArrayView wordCodePoints) const {
++        return WORD_COUNT_NOT_SUPPORTED;
++    }
++
+     virtual const WordProperty getWordProperty(const CodePointArrayView wordCodePoints) const = 0;
+ 
+     // Method to iterate all words in the dictionary.
+diff --git a/native/jni/src/dictionary/structure/v4/ver4_patricia_trie_policy.cpp b/native/jni/src/dictionary/structure/v4/ver4_patricia_trie_policy.cpp
+index 6f96a5a0b..8c1f07b6c 100644
+--- a/native/jni/src/dictionary/structure/v4/ver4_patricia_trie_policy.cpp
++++ b/native/jni/src/dictionary/structure/v4/ver4_patricia_trie_policy.cpp
+@@ -501,6 +501,18 @@ void Ver4PatriciaTriePolicy::getProperty(const char *const query, const int quer
+     }
+ }
+ 
++int Ver4PatriciaTriePolicy::getWordCount(const CodePointArrayView wordCodePoints) const {
++    const int wordId = getWordId(wordCodePoints, false /* forceLowerCaseSearch */);
++    if (wordId == NOT_A_WORD_ID) {
++        return NOT_A_PROBABILITY;
++    }
++    if (!mHeaderPolicy->hasHistoricalInfoOfWords()) {
++        return WORD_COUNT_NOT_SUPPORTED;
++    }
++    return mBuffers->getLanguageModelDictContent()->getProbabilityEntry(wordId)
++            .getHistoricalInfo()->getCount();
++}
++
+ const WordProperty Ver4PatriciaTriePolicy::getWordProperty(
+         const CodePointArrayView wordCodePoints) const {
+     const int wordId = getWordId(wordCodePoints, false /* forceLowerCaseSearch */);
+diff --git a/native/jni/src/dictionary/structure/v4/ver4_patricia_trie_policy.h b/native/jni/src/dictionary/structure/v4/ver4_patricia_trie_policy.h
+index d130a4e78..b0953abd8 100644
+--- a/native/jni/src/dictionary/structure/v4/ver4_patricia_trie_policy.h
++++ b/native/jni/src/dictionary/structure/v4/ver4_patricia_trie_policy.h
+@@ -109,6 +109,8 @@ class Ver4PatriciaTriePolicy : public DictionaryStructureWithBufferPolicy {
+     void getProperty(const char *const query, const int queryLength, char *const outResult,
+             const int maxResultLength);
+ 
++    int getWordCount(const CodePointArrayView wordCodePoints) const;
++
+     const WordProperty getWordProperty(const CodePointArrayView wordCodePoints) const;
+ 
+     int getNextWordAndNextToken(const int token, int *const outCodePoints,
+diff --git a/native/jni/src/suggest/core/dictionary/dictionary.cpp b/native/jni/src/suggest/core/dictionary/dictionary.cpp
+index e7990fa56..a17ede102 100644
+--- a/native/jni/src/suggest/core/dictionary/dictionary.cpp
++++ b/native/jni/src/suggest/core/dictionary/dictionary.cpp
+@@ -184,6 +184,10 @@ void Dictionary::getProperty(const char *const query, const int queryLength, cha
+             maxResultLength);
+ }
+ 
++int Dictionary::getWordCount(const CodePointArrayView codePoints) const {
++    return mDictionaryStructureWithBufferPolicy->getWordCount(codePoints);
++}
++
+ const WordProperty Dictionary::getWordProperty(const CodePointArrayView codePoints) {
+     TimeKeeper::setCurrentTime();
+     return mDictionaryStructureWithBufferPolicy->getWordProperty(codePoints);
+diff --git a/native/jni/src/suggest/core/dictionary/dictionary.h b/native/jni/src/suggest/core/dictionary/dictionary.h
+index 1531ba3ec..88ef60d80 100644
+--- a/native/jni/src/suggest/core/dictionary/dictionary.h
++++ b/native/jni/src/suggest/core/dictionary/dictionary.h
+@@ -106,6 +106,8 @@ class Dictionary {
+     void getProperty(const char *const query, const int queryLength, char *const outResult,
+             const int maxResultLength);
+ 
++    int getWordCount(const CodePointArrayView codePoints) const;
++
+     const WordProperty getWordProperty(const CodePointArrayView codePoints);
+ 
+     // Method to iterate all words in the dictionary.

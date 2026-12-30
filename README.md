@@ -10,6 +10,8 @@ free, non-commercial sharing.
 - **Dictation cleanup:** after voice input, an LLM tidies the transcript or turns rambling into a short message, on a
   server you run, on the phone itself, or both in parallel (patches 0002 and 0003).
 - **Space bar touch area:** taps just above the space bar type a space instead of b/v/n (patches 0007 and 0009).
+- **Typos it learned still get fixed:** leaving a typo of a common word in twice no longer turns autocorrect off for it
+  (patch 0011).
 - **Training tooling** (`training/`): the typing model, voice model, dictionary and cleanup model for a new language.
 
 Languages built with it so far: Greek and Albanian (typing model, voice model, dictionary) and a Greek/Albanian/English
@@ -113,7 +115,7 @@ bar used to type the letter above it (usually b):
   after a backspace, in fields without autocorrect, with "Smart key-hit detection" off, while an accessibility service
   is on, and for words in no dictionary.
 - **Off with TalkBack**, which reads out the key under your finger.
-- **Setting:** Settings → Predictive text → *Space bar touch area*. It only affects the letters right above the space bar.
+- **Setting:** Settings → Text Prediction → *Space bar touch area*. It only affects the letters right above the space bar.
 
   | Option | Types a space, unless the letter continues an unfinished word | After a finished word that the letter can't continue |
   |---|---|---|
@@ -140,6 +142,31 @@ changes capitals, however unlikely. At the start of a sentence "Atill" became "A
 apostrophe ("dont" → "don't") or only changing the first capital ("paris" → "Paris") works as before.
 
 Reported to FUTO as [futo-org/android-keyboard#2431](https://github.com/futo-org/android-keyboard/issues/2431).
+
+### 0011: Typos the keyboard has learned
+
+`patches/0011-learned-typos.patch`. The keyboard learns every word you type, typos included, and normally stops correcting a
+word once you've typed it twice after the same word. That protects your own words, but in stock FUTO a typo you left in
+twice was no longer corrected there. Now a word like that still gets corrected when all of this is true:
+
+- It is in none of your dictionaries (the ones for your languages and the personal dictionary).
+- It is one slip away from a word in a language dictionary: a letter missing, an extra or wrong letter from the same or a
+  touching key, a missing or wrong accent, a missing or extra apostrophe, or two letters swapped. Both words have at least
+  three letters, unless only the apostrophe is wrong.
+- You have typed that other word at least three times as often.
+- You have typed the word itself fewer than six times. After that it counts as yours and is never autocorrected.
+
+It is then corrected to that word, or to the right spelling if it's a misspelling the dictionary knows, such as alot, or if only
+the apostrophe is wrong.
+
+If you've typed no such word that often, your word is left alone where you've used it before, as in stock FUTO. After another
+word it can still be corrected until you've typed it six times, but only to such a right spelling or to a word that is one
+letter off. Stock FUTO also picks words that are further off. That fixes a few more misspellings, such as tommorow, but it
+also replaces many of your own words.
+
+**If it corrects a word you meant,** tap your spelling in the suggestion bar, or press backspace right after the space and
+type on. Doing that once counts as typing the word six times. This only works where the keyboard may learn, so not in
+private fields, with personalized suggestions off, or for words blocked as offensive. Words typed by swiping work as before.
 
 ### The build
 
