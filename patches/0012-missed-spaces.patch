@@ -1,0 +1,819 @@
+diff --git a/java/src/org/futo/inputmethod/keyboard/KeyDetector.java b/java/src/org/futo/inputmethod/keyboard/KeyDetector.java
+index 2e38891ce..04a7e4b99 100644
+--- a/java/src/org/futo/inputmethod/keyboard/KeyDetector.java
++++ b/java/src/org/futo/inputmethod/keyboard/KeyDetector.java
+@@ -164,7 +164,8 @@ public class KeyDetector {
+      * Taps just above the space bar type a space: part or all of the gap between the bottom letter row and the space
+      * bar (which otherwise belongs to the letter above it, often b), plus a band of the letter row after a complete
+      * word. Only directly above a space bar, and only where the key under the finger is a letter: function keys, digits
+-     * and symbols above it keep their whole area.
++     * and symbols above it keep their whole area. After a complete word that the letter can't continue, the same goes
++     * for the nearest half of the letters beside those (on QWERTY the m, and the x or z).
+      * A letter that continues the word (a boosted next key) keeps its whole key in the middle of a word, and only gives
+      * up the gap after a complete one: most short words also start longer ones ("a" - "and", "in" - "into"), so a band
+      * there would cut those words in two, and autocorrect can't join them again.
+@@ -180,19 +181,32 @@ public class KeyDetector {
+         if (level <= -4 || AccessibilityUtils.getInstance().isTouchExplorationEnabled()) {
+             return null;
+         }
+-        // The space bar below the finger (some layouts have two)
++        // Languages such as Thai don't have a space after every word
++        final boolean spaceBoosted = isBoosted(Constants.CODE_SPACE)
++                && settingsValues.mSpacingAndPunctuations.currentLanguageHasSpaces;
++        // The space bar below the finger (some layouts have two), or after a complete word one that is up to half a
++        // letter to the side
++        final int maxDistance = spaceBoosted && level >= -1 ? mKeyboard.mMostCommonKeyWidth / 2 : 0;
+         Key spaceKey = null;
++        boolean isBesideSpaceBar = false;
+         for (final Key key : mKeyboard.getSortedKeys()) {
+-            if (key.getCode() == Constants.CODE_SPACE && touchY < key.getY()
+-                    && touchX >= key.getX() && touchX < key.getX() + key.getWidth()) {
++            if (key.getCode() != Constants.CODE_SPACE || touchY >= key.getY()) {
++                continue;
++            }
++            final int right = key.getX() + key.getWidth() + key.getHorizontalGap();
++            if (touchX >= key.getX() && touchX < right) {
+                 spaceKey = key;
++                isBesideSpaceBar = false;
+                 break;
+             }
++            if (touchX >= key.getX() - maxDistance && touchX < right + maxDistance) {
++                spaceKey = key;
++                isBesideSpaceBar = true;
++            }
+         }
+         if (spaceKey == null) {
+             return null;
+         }
+-        final boolean spaceBoosted = isBoosted(Constants.CODE_SPACE);
+         // Nothing below reaches further up than this
+         final float maxBand = Math.max(level / 100.0f, 0.33f);
+         if (touchY < spaceKey.getY() - spaceKey.getVerticalGap() - maxBand * mKeyboard.mMostCommonKeyHeight) {
+@@ -210,7 +224,7 @@ public class KeyDetector {
+             }
+             letterIsBoosted |= isBoosted(code);
+         }
+-        if (letterIsBoosted && !spaceBoosted) {
++        if (letterIsBoosted && (!spaceBoosted || isBesideSpaceBar)) {
+             return null;
+         }
+         final float gapFraction = level == -3 ? 0.5f : 1.0f;
+diff --git a/java/src/org/futo/inputmethod/latin/BinaryDictionary.java b/java/src/org/futo/inputmethod/latin/BinaryDictionary.java
+index 97407178f..ca07bb464 100644
+--- a/java/src/org/futo/inputmethod/latin/BinaryDictionary.java
++++ b/java/src/org/futo/inputmethod/latin/BinaryDictionary.java
+@@ -404,6 +404,12 @@ public final class BinaryDictionary extends Dictionary {
+         return getMaxProbabilityOfExactMatchesNative(mNativeDict, codePoints);
+     }
+ 
++    @Override
++    public boolean isPossiblyOffensive(final String word) {
++        return isValidDictionary() && !TextUtils.isEmpty(word)
++                && getWordProperty(word, false /* isBeginningOfSentence */).mIsPossiblyOffensive;
++    }
++
+     /**
+      * How often the word was added to a dictionary that learns words.
+      * NOT_A_PROBABILITY (-1) if it isn't in the dictionary, lower if the dictionary has no counts.
+diff --git a/java/src/org/futo/inputmethod/latin/Dictionary.java b/java/src/org/futo/inputmethod/latin/Dictionary.java
+index da45b1928..d3519dd81 100644
+--- a/java/src/org/futo/inputmethod/latin/Dictionary.java
++++ b/java/src/org/futo/inputmethod/latin/Dictionary.java
+@@ -143,6 +143,11 @@ public abstract class Dictionary {
+         return NOT_A_PROBABILITY;
+     }
+ 
++    /** Whether the word isn't suggested while potentially offensive words are blocked. */
++    public boolean isPossiblyOffensive(final String word) {
++        return false;
++    }
++
+     /**
+      * Compares the contents of the character array with the typed word and returns true if they
+      * are the same.
+diff --git a/java/src/org/futo/inputmethod/latin/DictionaryCollection.java b/java/src/org/futo/inputmethod/latin/DictionaryCollection.java
+index 7d8e956b3..32b57a2e7 100644
+--- a/java/src/org/futo/inputmethod/latin/DictionaryCollection.java
++++ b/java/src/org/futo/inputmethod/latin/DictionaryCollection.java
+@@ -125,6 +125,14 @@ public final class DictionaryCollection extends Dictionary {
+         return maxFreq;
+     }
+ 
++    @Override
++    public boolean isPossiblyOffensive(final String word) {
++        for (final Dictionary dictionary : mDictionaries) {
++            if (dictionary.isPossiblyOffensive(word)) return true;
++        }
++        return false;
++    }
++
+     @Override
+     public boolean isInitialized() {
+         return !mDictionaries.isEmpty();
+diff --git a/java/src/org/futo/inputmethod/latin/DictionaryFacilitatorImpl.java b/java/src/org/futo/inputmethod/latin/DictionaryFacilitatorImpl.java
+index 73d96dab7..8c73e7b79 100644
+--- a/java/src/org/futo/inputmethod/latin/DictionaryFacilitatorImpl.java
++++ b/java/src/org/futo/inputmethod/latin/DictionaryFacilitatorImpl.java
+@@ -40,12 +40,15 @@ import org.futo.inputmethod.latin.settings.SettingsValues;
+ import org.futo.inputmethod.latin.settings.SettingsValuesForSuggestion;
+ import org.futo.inputmethod.latin.utils.ExecutorUtils;
+ import org.futo.inputmethod.latin.utils.LearnedTypos;
++import org.futo.inputmethod.latin.utils.MissedSpaces;
+ import org.futo.inputmethod.latin.utils.SuggestionResults;
+ 
+ import java.io.File;
+ import java.lang.reflect.InvocationTargetException;
+ import java.lang.reflect.Method;
+ import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.Collection;
+ import java.util.Collections;
+ import java.util.HashMap;
+ import java.util.HashSet;
+@@ -92,6 +95,15 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+         DICT_TYPE_TO_CLASS.put(Dictionary.TYPE_USER, UserBinaryDictionary.class);
+     }
+ 
++    /** The dictionaries of the user's own words, without those that were only learned. */
++    private static final List<String> TYPES_OF_OWN_WORDS =
++            Arrays.asList(Dictionary.TYPE_CONTACTS, Dictionary.TYPE_USER);
++
++    /** All dictionaries except that of learned words, which has typos too. */
++    private static final List<String> TYPES_OF_KNOWN_WORDS =
++            Arrays.asList(Dictionary.TYPE_MAIN, Dictionary.TYPE_CONTACTS, Dictionary.TYPE_USER,
++                    Dictionary.TYPE_EMOJI);
++
+     private static final String DICT_FACTORY_METHOD_NAME = "getDictionary";
+     private static final Class<?>[] DICT_FACTORY_METHOD_ARG_TYPES =
+             new Class[] { Context.class, Locale.class, File.class, String.class, String.class };
+@@ -784,7 +796,7 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+         }
+         // We demote unrecognized words (frequency < 0, below) by specifying them as "invalid".
+         // We don't add words with 0-frequency (assuming they would be profanity etc.).
+-        final boolean isValid = maxFreq > 0;
++        final boolean isValid = isCountedFromFirstTime(secondWord);
+         UserHistoryDictionary.addToDictionary(userHistoryDictionary, ngramContext, secondWord,
+                 isValid, 1 /* count */, timeStampInSeconds);
+         if (isInsisted) {
+@@ -882,30 +894,12 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+         final Set<String> spellings = getSpellings(word, locale);
+         spellings.addAll(getSpellings(typedWord, locale));
+         final Set<String> corrections = new HashSet<>();
+-        final Integer timesTyped = getTimesTyped(spellings, true /* isUnknownWord */);
++        final Integer timesTyped = getTimesTyped(spellings);
+         if (timesTyped == null) return corrections;
+         if (timesTyped < 2) return null;
+-        boolean isAnyDictionaryBusy = false;
+-        for (final DictionaryGroup dictionaryGroup : mDictionaryGroups) {
+-            for (final String dictType : ALL_DICTIONARY_TYPES) {
+-                final Dictionary dictionary = dictionaryGroup.getDict(dictType);
+-                if (dictionary == null || Dictionary.TYPE_USER_HISTORY.equals(dictType)) continue;
+-                if (dictionary instanceof ExpandableBinaryDictionary) {
+-                    final Boolean isKnown = ((ExpandableBinaryDictionary) dictionary)
+-                            .containsAnyWithoutWaiting(spellings);
+-                    if (isKnown == null) {
+-                        isAnyDictionaryBusy = true;
+-                    } else if (isKnown) {
+-                        return null;
+-                    }
+-                } else {
+-                    for (final String spelling : spellings) {
+-                        if (dictionary.isValidWord(spelling)) return null;
+-                    }
+-                }
+-            }
+-        }
+-        if (isAnyDictionaryBusy || timesTyped >= LearnedTypos.TRUSTED_TIMES_TYPED) {
++        final Boolean isKnown = isInAnyDictionary(spellings, TYPES_OF_KNOWN_WORDS);
++        if (isKnown != null && isKnown) return null;
++        if (isKnown == null || timesTyped >= LearnedTypos.TRUSTED_TIMES_TYPED) {
+             return corrections;
+         }
+ 
+@@ -919,8 +913,7 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+             corrections.add(info.mWord.toLowerCase(locale));
+             if (isMisspelling) correctSpellings.add(info.mWord.toLowerCase(locale));
+             if (!LearnedTypos.isOneSlip(word, info.mWord, locale, keyboard)) continue;
+-            final Integer correctionTimesTyped =
+-                    getTimesTyped(getSpellings(info.mWord, locale), false /* isUnknownWord */);
++            final Integer correctionTimesTyped = getTimesTyped(getSpellings(info.mWord, locale));
+             if (correctionTimesTyped == null) return new HashSet<>();
+             if (correctionTimesTyped >= timesTyped * LearnedTypos.MIN_RATIO) {
+                 frequentCorrections.add(info.mWord.toLowerCase(locale));
+@@ -933,6 +926,134 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+         return frequentCorrections;
+     }
+ 
++    /**
++     * The words that were meant if the typed word looks like words with a letter in the place of a
++     * missed space, such as "thebcat". Null otherwise, also if the typed word is known, if the user
++     * typed it often enough to count as intended, or if a dictionary is busy.
++     */
++    @Nullable
++    private SuggestedWordInfo getMissedSpaces(final ComposedData composedData,
++            final ArrayList<SuggestedWordInfo> otherSuggestions, final Locale locale,
++            final Keyboard keyboard, final boolean blockPotentiallyOffensive) {
++        final String typedWord = composedData.mTypedWord;
++        final MissedSpaces.WordLookup lookup =
++                word -> getFrequencyOfKnownWord(word, locale, blockPotentiallyOffensive);
++        final MissedSpaces.Split split = MissedSpaces.split(typedWord, composedData.mInputPointers,
++                keyboard, locale, lookup);
++        if (split == null) return null;
++        final Set<String> spellings = getSpellings(typedWord, locale);
++        final Integer timesTyped = getTimesTyped(spellings);
++        if (timesTyped == null || timesTyped >= LearnedTypos.TRUSTED_TIMES_TYPED) return null;
++        final Boolean isKnown = isInAnyDictionary(spellings, TYPES_OF_KNOWN_WORDS);
++        if (isKnown == null || isKnown) return null;
++        for (final SuggestedWordInfo info : otherSuggestions) {
++            if (!typedWord.equalsIgnoreCase(info.mWord)
++                    && LearnedTypos.isOneLetterOff(typedWord, info.mWord, locale)
++                    && !split.isBetterThan(lookup.getFrequency(info.mWord))) {
++                return null;
++            }
++        }
++        return new SuggestedWordInfo(split.mWords, "" /* prevWordsContext */, MissedSpaces.SCORE,
++                SuggestedWordInfo.KIND_CORRECTION
++                        | SuggestedWordInfo.KIND_FLAG_APPROPRIATE_FOR_AUTO_CORRECTION,
++                // The words can come from several dictionaries. With a German one, suggestions with a
++                // space would also be limited to 12 letters.
++                null /* sourceDict */,
++                SuggestedWordInfo.NOT_AN_INDEX /* indexOfTouchPointOfSecondWord */,
++                SuggestedWordInfo.NOT_A_CONFIDENCE /* autoCommitFirstWordConfidence */);
++    }
++
++    /**
++     * How common a word is, from 0 to 255, if it's written like this or in lower case. The user's
++     * own words, which may have no such frequency, count as at least fairly common. Negative if the
++     * word isn't known like this, if a dictionary is busy, or if this spelling is offensive and
++     * those words are blocked. That depends on the spelling and the language: John and the Spanish
++     * word lo are normal words, but the English dictionary marks john and lo.
++     */
++    private int getFrequencyOfKnownWord(final String word, final Locale locale,
++            final boolean blockPotentiallyOffensive) {
++        final String lowerCased = word.toLowerCase(locale);
++        final List<String> spellings = word.equals(lowerCased)
++                ? Collections.singletonList(word) : Arrays.asList(word, lowerCased);
++        int frequency = Dictionary.NOT_A_PROBABILITY;
++        for (final DictionaryGroup dictionaryGroup : mDictionaryGroups) {
++            final Dictionary mainDictionary = dictionaryGroup.getDict(Dictionary.TYPE_MAIN);
++            if (mainDictionary == null) continue;
++            for (final String spelling : spellings) {
++                final int frequencyOfSpelling = mainDictionary.getFrequency(spelling);
++                if (frequencyOfSpelling >= 0 && blockPotentiallyOffensive
++                        && mainDictionary.isPossiblyOffensive(spelling)) {
++                    // Also not if this dictionary lists it as a normal word in lower case
++                    break;
++                }
++                frequency = Math.max(frequency, frequencyOfSpelling);
++            }
++        }
++        if (frequency >= MissedSpaces.FREQUENCY_OF_OWN_WORDS || !isOwnWord(spellings, locale)) {
++            return frequency;
++        }
++        // A spelling that no dictionary lists as a normal word can be another spelling of an
++        // offensive one
++        if (frequency < 0 && blockPotentiallyOffensive && isPossiblyOffensive(word, locale)) {
++            return Dictionary.NOT_A_PROBABILITY;
++        }
++        return MissedSpaces.FREQUENCY_OF_OWN_WORDS;
++    }
++
++    /** Whether a main dictionary marks a spelling of the word as offensive. */
++    private boolean isPossiblyOffensive(final String word, final Locale locale) {
++        for (final DictionaryGroup dictionaryGroup : mDictionaryGroups) {
++            final Dictionary mainDictionary = dictionaryGroup.getDict(Dictionary.TYPE_MAIN);
++            if (mainDictionary == null) continue;
++            for (final String spelling : getSpellings(word, locale)) {
++                if (mainDictionary.isPossiblyOffensive(spelling)) return true;
++            }
++        }
++        return false;
++    }
++
++    /**
++     * Whether the user added one of these spellings of a word to a dictionary, or typed the word
++     * often enough and at least once like that.
++     */
++    private boolean isOwnWord(final List<String> spellings, final Locale locale) {
++        if (Boolean.TRUE.equals(isInAnyDictionary(spellings, TYPES_OF_OWN_WORDS))) return true;
++        final Integer timesTypedLikeThis = getTimesTyped(spellings);
++        if (timesTypedLikeThis == null || timesTypedLikeThis == 0) return false;
++        final Integer timesTyped = getTimesTyped(getSpellings(spellings.get(0), locale));
++        return timesTyped != null && timesTyped >= LearnedTypos.TRUSTED_TIMES_TYPED;
++    }
++
++    /**
++     * Whether one of the spellings is in a dictionary of one of these types. Doesn't wait: null if a
++     * dictionary is busy and the others don't have it.
++     */
++    @Nullable
++    private Boolean isInAnyDictionary(final Collection<String> spellings,
++            final List<String> dictTypes) {
++        boolean isAnyDictionaryBusy = false;
++        for (final DictionaryGroup dictionaryGroup : mDictionaryGroups) {
++            for (final String dictType : dictTypes) {
++                final Dictionary dictionary = dictionaryGroup.getDict(dictType);
++                if (dictionary == null) continue;
++                if (dictionary instanceof ExpandableBinaryDictionary) {
++                    final Boolean isKnown = ((ExpandableBinaryDictionary) dictionary)
++                            .containsAnyWithoutWaiting(spellings);
++                    if (isKnown == null) {
++                        isAnyDictionaryBusy = true;
++                    } else if (isKnown) {
++                        return true;
++                    }
++                } else {
++                    for (final String spelling : spellings) {
++                        if (dictionary.isValidWord(spelling)) return true;
++                    }
++                }
++            }
++        }
++        return isAnyDictionaryBusy ? null : false;
++    }
++
+     /** The word as it is, in lower case, and as it looks at the start of a sentence. */
+     private static Set<String> getSpellings(final String word, final Locale locale) {
+         final String lowerCased = word.toLowerCase(locale);
+@@ -945,20 +1066,30 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+ 
+     /** How often the word was typed in all languages. Null if a dictionary is busy. */
+     @Nullable
+-    private Integer getTimesTyped(final Set<String> spellings, final boolean isUnknownWord) {
++    private Integer getTimesTyped(final Collection<String> spellings) {
+         int total = 0;
+         for (final DictionaryGroup dictionaryGroup : mDictionaryGroups) {
+             final ExpandableBinaryDictionary history =
+                     dictionaryGroup.getSubDict(Dictionary.TYPE_USER_HISTORY);
+             if (history == null) continue;
+-            final Integer timesTyped =
+-                    history.getTimesTypedWithoutWaiting(spellings, isUnknownWord);
+-            if (timesTyped == null) return null;
+-            total += timesTyped;
++            for (final String spelling : spellings) {
++                final Integer timesTyped = history.getTimesTypedWithoutWaiting(spelling,
++                        isCountedFromFirstTime(spelling));
++                if (timesTyped == null) return null;
++                total += timesTyped;
++            }
+         }
+         return total;
+     }
+ 
++    /**
++     * Whether the user history counts this spelling from the first time it is typed. If it is in no
++     * main dictionary, or is listed there with frequency 0, the first time only adds it.
++     */
++    private boolean isCountedFromFirstTime(final String spelling) {
++        return getFrequency(spelling) > 0;
++    }
++
+     // TODO: Revise the way to fusion suggestion results.
+     @Override
+     @Nonnull public SuggestionResults getSuggestionResults(ComposedData composedData,
+@@ -1027,6 +1158,7 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+         // languages are known.
+         final ArrayList<SuggestedWordInfo> mainSuggestions = new ArrayList<>();
+         final ArrayList<SuggestedWordInfo> learnedSuggestions = new ArrayList<>();
++        final ArrayList<SuggestedWordInfo> allSuggestions = new ArrayList<>();
+         for(DictionaryGroup dictionaryGroup : mDictionaryGroups) {
+             for (final String dictType : ALL_DICTIONARY_TYPES) {
+                 final Dictionary dictionary = dictionaryGroup.getDict(dictType);
+@@ -1039,6 +1171,7 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+                                 proximityInfoHandle, settingsValuesForSuggestion, sessionId,
+                                 weightForLocale, weightOfLangModelVsSpatialModel);
+                 if (null == dictionarySuggestions) continue;
++                allSuggestions.addAll(dictionarySuggestions);
+                 if (Dictionary.TYPE_USER_HISTORY.equals(dictType)) {
+                     learnedSuggestions.addAll(dictionarySuggestions);
+                     continue;
+@@ -1056,6 +1189,17 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
+         if (!composedData.mIsBatchMode) {
+             suggestionResults.mAllowedCorrections = getAllowedCorrections(composedData.mTypedWord,
+                     mainSuggestions, learnedSuggestions, getPrimaryLocale(), keyboard);
++            final SuggestedWordInfo missedSpaces = settingsValuesForSuggestion.mRepairMissedSpaces
++                    ? getMissedSpaces(composedData, allSuggestions, getMostConfidentLocale(),
++                            keyboard, settingsValuesForSuggestion.mBlockPotentiallyOffensive)
++                    : null;
++            if (missedSpaces != null) {
++                suggestionResults.mMissedSpaces = missedSpaces;
++                suggestionResults.add(missedSpaces);
++                // It would count as known if it was learned
++                final String typedWord = composedData.mTypedWord;
++                learnedSuggestions.removeIf(info -> typedWord.equalsIgnoreCase(info.mWord));
++            }
+         }
+         suggestionResults.addAll(learnedSuggestions);
+         if (null != suggestionResults.mRawSuggestions) {
+diff --git a/java/src/org/futo/inputmethod/latin/ExpandableBinaryDictionary.java b/java/src/org/futo/inputmethod/latin/ExpandableBinaryDictionary.java
+index 95b07ef81..0f3d06138 100644
+--- a/java/src/org/futo/inputmethod/latin/ExpandableBinaryDictionary.java
++++ b/java/src/org/futo/inputmethod/latin/ExpandableBinaryDictionary.java
+@@ -542,25 +542,21 @@ abstract public class ExpandableBinaryDictionary extends Dictionary {
+     }
+ 
+     /**
+-     * How often these spellings of a word were typed, in a dictionary that learns words. Doesn't
+-     * wait: null if it is busy. 0 if it isn't loaded.
++     * How often this spelling of a word was typed, in a dictionary that learns words. Doesn't wait:
++     * null if it is busy. 0 if it isn't loaded.
+      *
+-     * @param isUnknownWord whether the word is in no other dictionary. The stored count of such a
+-     * word is one lower, because the first time only adds it.
++     * @param isCountedFromFirstTime false if the first time only added the word, which makes the
++     * stored count one lower.
+      */
+     @Nullable
+-    public Integer getTimesTypedWithoutWaiting(final Collection<String> spellings,
+-            final boolean isUnknownWord) {
++    public Integer getTimesTypedWithoutWaiting(final String spelling,
++            final boolean isCountedFromFirstTime) {
+         if (!mLock.readLock().tryLock()) return null;
+         try {
+             if (mBinaryDictionary == null) return 0;
+-            int timesTyped = 0;
+-            for (final String spelling : spellings) {
+-                final int count = mBinaryDictionary.getWordCount(spelling);
+-                if (count < 0) continue;
+-                timesTyped += isUnknownWord ? count + 1 : count;
+-            }
+-            return timesTyped;
++            final int count = mBinaryDictionary.getWordCount(spelling);
++            if (count < 0) return 0;
++            return isCountedFromFirstTime ? count : count + 1;
+         } finally {
+             mLock.readLock().unlock();
+         }
+diff --git a/java/src/org/futo/inputmethod/latin/ReadOnlyBinaryDictionary.java b/java/src/org/futo/inputmethod/latin/ReadOnlyBinaryDictionary.java
+index a6d2836da..0deb8fd24 100644
+--- a/java/src/org/futo/inputmethod/latin/ReadOnlyBinaryDictionary.java
++++ b/java/src/org/futo/inputmethod/latin/ReadOnlyBinaryDictionary.java
+@@ -127,6 +127,19 @@ public final class ReadOnlyBinaryDictionary extends Dictionary {
+         return NOT_A_PROBABILITY;
+     }
+ 
++    @Override
++    public boolean isPossiblyOffensive(final String word) {
++        if (mLock.readLock().tryLock()) {
++            try {
++                return mBinaryDictionary.isPossiblyOffensive(word);
++            } finally {
++                mLock.readLock().unlock();
++            }
++        }
++        // It can't be looked up right now
++        return true;
++    }
++
+     @Override
+     public void close() {
+         mLock.writeLock().lock();
+diff --git a/java/src/org/futo/inputmethod/latin/Suggest.java b/java/src/org/futo/inputmethod/latin/Suggest.java
+index 8357d1bdc..2a11d92b7 100644
+--- a/java/src/org/futo/inputmethod/latin/Suggest.java
++++ b/java/src/org/futo/inputmethod/latin/Suggest.java
+@@ -308,6 +308,7 @@ public final class Suggest {
+                 hasAutoCorrection /* willAutoCorrect */,
+                 false /* isObsoleteSuggestions */, inputStyle, sequenceNumber);
+         suggestedWords.mAllowedCorrections = suggestionResults.mAllowedCorrections;
++        suggestedWords.mMissedSpaces = suggestionResults.mMissedSpaces;
+         return suggestedWords;
+     }
+ 
+diff --git a/java/src/org/futo/inputmethod/latin/SuggestedWords.java b/java/src/org/futo/inputmethod/latin/SuggestedWords.java
+index 84aca4bf4..a035eed46 100644
+--- a/java/src/org/futo/inputmethod/latin/SuggestedWords.java
++++ b/java/src/org/futo/inputmethod/latin/SuggestedWords.java
+@@ -78,6 +78,10 @@ public class SuggestedWords {
+     @Nullable
+     public Set<String> mAllowedCorrections = null;
+ 
++    /** See {@link org.futo.inputmethod.latin.utils.SuggestionResults#mMissedSpaces}. */
++    @Nullable
++    public SuggestedWordInfo mMissedSpaces = null;
++
+     /** For a word that was autocorrected and touched again: what the user had typed. */
+     @Nullable
+     public String mWordBeforeCorrection = null;
+diff --git a/java/src/org/futo/inputmethod/latin/SuggestionBlacklist.kt b/java/src/org/futo/inputmethod/latin/SuggestionBlacklist.kt
+index 3874c800c..9e36bfec9 100644
+--- a/java/src/org/futo/inputmethod/latin/SuggestionBlacklist.kt
++++ b/java/src/org/futo/inputmethod/latin/SuggestionBlacklist.kt
+@@ -50,7 +50,32 @@ class SuggestionBlacklist(val settings: Settings, val context: Context, val life
+     fun isWordOk(word: String): Boolean {
+         if(word in userBlacklistedWords) return false
+         if(shouldBlockWord(mode, word)) return false
+-        return true
++        if(' ' !in word) return true
++
++        // Several words, such as "the cat". A blocked word or phrase doesn't come back as a part of
++        // them, also not with other capitals.
++        return userBlacklistedWords.none { containsInAnyCase(word, it) }
++                && word.split(' ').none { shouldBlockWord(mode, it) }
++    }
++
++    private fun containsInAnyCase(words: String, part: String): Boolean {
++        val partWords = part.split(' ')
++        return words.split(' ').windowed(partWords.size).any {
++            it.zip(partWords).all { (a, b) -> isSameInAnyCase(a, b) }
++        }
++    }
++
++    private fun isSameInAnyCase(a: String, b: String): Boolean {
++        // In Lithuanian, accented capitals get an extra dot in lower case, unlike what is typed
++        val locale = settings.current.mLocale.let { if(it.language == "lt") Locale.ROOT else it }
++        val lowerA = a.lowercase(locale)
++        val lowerB = b.lowercase(locale)
++        if(lowerA == lowerB) return true
++
++        // In capitals a word can have other letters, such as STRASSE for Straße. This only counts if
++        // one of them is in capitals, because Masse and Maße are different words.
++        return (a.none { it.isLowerCase() } || b.none { it.isLowerCase() })
++                && lowerA.uppercase(locale) == lowerB.uppercase(locale)
+     }
+ 
+     fun isSuggestedWordOk(word: SuggestedWordInfo): Boolean {
+diff --git a/java/src/org/futo/inputmethod/latin/inputlogic/InputLogic.java b/java/src/org/futo/inputmethod/latin/inputlogic/InputLogic.java
+index ff758650e..15a9e9714 100644
+--- a/java/src/org/futo/inputmethod/latin/inputlogic/InputLogic.java
++++ b/java/src/org/futo/inputmethod/latin/inputlogic/InputLogic.java
+@@ -2824,8 +2824,15 @@ public final class InputLogic {
+         }
+         // Add the word to the user history dictionary
+         mDictionaryFacilitator.onWordCommitted(chosenWord);
+-        performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext, importance,
+-                chosenWord.equals(mWordComposer.getInsistedWord()));
++        // Nothing is learned if autocorrect separated words that were typed together, because an undo
++        // can't take back only what was learned here. It would stay, or older counts would go too.
++        final boolean wasSeparated = commitType == LastComposedWord.COMMIT_TYPE_DECIDED_WORD
++                && chosenWord.contains(Constants.STRING_SPACE)
++                && !mWordComposer.getTypedWord().contains(Constants.STRING_SPACE);
++        if (!wasSeparated) {
++            performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext,
++                    importance, chosenWord.equals(mWordComposer.getInsistedWord()));
++        }
+         if (DebugFlags.DEBUG_ENABLED) {
+             long runTimeMillis = System.currentTimeMillis() - startTimeMillis;
+             Log.d(TAG, "commitChosenWord() : " + runTimeMillis + " ms to run "
+@@ -2895,7 +2902,8 @@ public final class InputLogic {
+                 keyboard,
+                 new SettingsValuesForSuggestion(
+                     settingsValues.mBlockPotentiallyOffensive,
+-                    settingsValues.mTransformerPredictionEnabled
++                    settingsValues.mTransformerPredictionEnabled,
++                    settingsValues.mSpacingAndPunctuations.currentLanguageHasSpaces
+                 ),
+                 settingsValues.mAutoCorrectionEnabledPerUserSettings,
+                 inputStyle, sequenceNumber, callback);
+diff --git a/java/src/org/futo/inputmethod/latin/settings/SettingsValuesForSuggestion.java b/java/src/org/futo/inputmethod/latin/settings/SettingsValuesForSuggestion.java
+index 9694e9a11..ce030e77d 100644
+--- a/java/src/org/futo/inputmethod/latin/settings/SettingsValuesForSuggestion.java
++++ b/java/src/org/futo/inputmethod/latin/settings/SettingsValuesForSuggestion.java
+@@ -19,9 +19,13 @@ package org.futo.inputmethod.latin.settings;
+ public class SettingsValuesForSuggestion {
+     public final boolean mBlockPotentiallyOffensive;
+     public final boolean mUseTransformerLM;
++    /** Whether letters that were typed in the place of a space can be replaced with one. */
++    public final boolean mRepairMissedSpaces;
+ 
+-    public SettingsValuesForSuggestion(final boolean blockPotentiallyOffensive, final boolean useTransformerLM) {
++    public SettingsValuesForSuggestion(final boolean blockPotentiallyOffensive, final boolean useTransformerLM,
++            final boolean repairMissedSpaces) {
+         mBlockPotentiallyOffensive = blockPotentiallyOffensive;
+         mUseTransformerLM = useTransformerLM;
++        mRepairMissedSpaces = repairMissedSpaces;
+     }
+ }
+diff --git a/java/src/org/futo/inputmethod/latin/spellcheck/AndroidSpellCheckerService.java b/java/src/org/futo/inputmethod/latin/spellcheck/AndroidSpellCheckerService.java
+index 8e560cd57..acd51c35a 100644
+--- a/java/src/org/futo/inputmethod/latin/spellcheck/AndroidSpellCheckerService.java
++++ b/java/src/org/futo/inputmethod/latin/spellcheck/AndroidSpellCheckerService.java
+@@ -74,7 +74,8 @@ public final class AndroidSpellCheckerService extends SpellCheckerService
+     private float mRecommendedThreshold;
+     // TODO: make a spell checker option to block offensive words or not
+     private final SettingsValuesForSuggestion mSettingsValuesForSuggestion =
+-            new SettingsValuesForSuggestion(true /* blockPotentiallyOffensive */, false);
++            new SettingsValuesForSuggestion(true /* blockPotentiallyOffensive */, false,
++                    false /* repairMissedSpaces, there are no taps */);
+ 
+     public static final String SINGLE_QUOTE = "\u0027";
+     public static final String APOSTROPHE = "\u2019";
+diff --git a/java/src/org/futo/inputmethod/latin/utils/MissedSpaces.java b/java/src/org/futo/inputmethod/latin/utils/MissedSpaces.java
+new file mode 100644
+index 000000000..0a7bf2a85
+--- /dev/null
++++ b/java/src/org/futo/inputmethod/latin/utils/MissedSpaces.java
+@@ -0,0 +1,168 @@
++package org.futo.inputmethod.latin.utils;
++
++import org.futo.inputmethod.keyboard.Key;
++import org.futo.inputmethod.keyboard.Keyboard;
++import org.futo.inputmethod.latin.common.Constants;
++import org.futo.inputmethod.latin.common.InputPointers;
++import org.futo.inputmethod.latin.common.StringUtils;
++
++import java.util.Locale;
++
++import javax.annotation.Nonnull;
++import javax.annotation.Nullable;
++
++/**
++ * Finds words that were typed together because a tap meant for the space bar landed on the letter
++ * above it, such as "thebcat" for "the cat".
++ *
++ * Costs are on the scale of the frequencies in the dictionaries, which is logarithmic: the rarer a
++ * word, the higher its cost, and the costs of several words add up.
++ */
++public final class MissedSpaces {
++    /** How far up on a letter a tap can still be meant for the space bar, in key heights. */
++    private static final float MAX_HEIGHT = 0.9f;
++
++    /** How far next to the space bar a tap can still be meant for it, in key widths. */
++    private static final float MAX_DISTANCE = 1.0f;
++
++    /** Puts the words above all other suggestions. */
++    public static final int SCORE = 1_000_000_000;
++
++    /** What a word counts as that isn't in a language dictionary, but is one of the user's own. */
++    public static final int FREQUENCY_OF_OWN_WORDS = 120;
++
++    private static final int MAX_FREQUENCY = 255;
++
++    /** Anything less common isn't split off, as the dictionaries list many abbreviations. */
++    private static final int MIN_FREQUENCY = 50;
++    private static final int MIN_FREQUENCY_TWO_LETTERS = 130;
++    private static final int MIN_FREQUENCY_ONE_LETTER = 180;
++
++    /** What a tap at the top of a letter adds. */
++    private static final int COST_OF_HEIGHT = 40;
++
++    /** Words that are rarer than this together aren't split. */
++    private static final int MAX_COST = 300;
++
++    /** Looks up words in the dictionaries. */
++    public interface WordLookup {
++        /**
++         * How common the word is, from 0 to 255, if it's written like this or in lower case. A
++         * negative number if it isn't known, or must not be suggested like this.
++         */
++        int getFrequency(@Nonnull String word);
++    }
++
++    /** Words with a space between them. */
++    public static final class Split {
++        @Nonnull public final String mWords;
++        private final int mCost;
++
++        private Split(final String words, final int cost) {
++            mWords = words;
++            mCost = cost;
++        }
++
++        /**
++         * Whether a missed space explains the typed word better than a typo of a word this common.
++         * Always if the word isn't known.
++         */
++        public boolean isBetterThan(final int frequencyOfWord) {
++            return frequencyOfWord < 0 || mCost < getCost(frequencyOfWord);
++        }
++    }
++
++    private MissedSpaces() {
++        // Not instantiable
++    }
++
++    /**
++     * The words that were meant, or null if this doesn't look like missed spaces. At most two, as
++     * in "inbthebcar".
++     */
++    @Nullable
++    public static Split split(@Nonnull final String typedWord, @Nonnull final InputPointers taps,
++            @Nonnull final Keyboard keyboard, @Nonnull final Locale locale,
++            @Nonnull final WordLookup lookup) {
++        final int length = typedWord.length();
++        if (length < 3 || taps.getPointerSize() < length
++                || typedWord.codePointCount(0, length) != length) {
++            return null;
++        }
++        // What it costs to read each letter as a space, or a negative number if it can't be one
++        final int[] spaceCosts = new int[length];
++        for (int i = 0; i < length; i++) {
++            spaceCosts[i] = i > 0 && i < length - 1 && Character.isLetter(typedWord.charAt(i))
++                    ? getSpaceCost(taps.getXCoordinates()[i], taps.getYCoordinates()[i], keyboard)
++                    : -1;
++        }
++        Split best = split(typedWord, 0, spaceCosts, locale, lookup, false /* twoSpaces */);
++        if (best == null) {
++            best = split(typedWord, 0, spaceCosts, locale, lookup, true /* twoSpaces */);
++        }
++        return best;
++    }
++
++    @Nullable
++    private static Split split(final String typedWord, final int start, final int[] spaceCosts,
++            final Locale locale, final WordLookup lookup, final boolean twoSpaces) {
++        Split best = null;
++        for (int i = start + 1; i < typedWord.length() - 1; i++) {
++            if (spaceCosts[i] < 0) continue;
++            final Split first = getWord(typedWord.substring(start, i), locale, lookup);
++            if (first == null) continue;
++            final Split rest = twoSpaces
++                    ? split(typedWord, i + 1, spaceCosts, locale, lookup, false)
++                    : getWord(typedWord.substring(i + 1), locale, lookup);
++            if (rest == null) continue;
++            final int cost = first.mCost + spaceCosts[i] + rest.mCost;
++            if (cost <= MAX_COST && (best == null || cost < best.mCost)) {
++                best = new Split(first.mWords + " " + rest.mWords, cost);
++            }
++        }
++        return best;
++    }
++
++    /** The word as it was typed, or with a capital if it is only common with one, such as I. */
++    @Nullable
++    private static Split getWord(final String word, final Locale locale, final WordLookup lookup) {
++        final int minFrequency = word.length() == 1 ? MIN_FREQUENCY_ONE_LETTER
++                : word.length() == 2 ? MIN_FREQUENCY_TWO_LETTERS : MIN_FREQUENCY;
++        int frequency = lookup.getFrequency(word);
++        if (frequency >= minFrequency) return new Split(word, getCost(frequency));
++        final String capitalized =
++                StringUtils.capitalizeFirstCodePoint(word.toLowerCase(locale), locale);
++        if (capitalized.equals(word)) return null;
++        frequency = lookup.getFrequency(capitalized);
++        return frequency < minFrequency ? null : new Split(capitalized, getCost(frequency));
++    }
++
++    private static int getCost(final int frequency) {
++        return MAX_FREQUENCY - frequency;
++    }
++
++    private static int getSpaceCost(final int x, final int y, final Keyboard keyboard) {
++        for (final Key key : keyboard.getSortedKeys()) {
++            if (key.getCode() != Constants.CODE_SPACE || y >= key.getY()) continue;
++            // Unlike the other key sizes, the most common width includes the gap between keys
++            final int maxDistance = (int) (MAX_DISTANCE * keyboard.mMostCommonKeyWidth);
++            final int right = key.getX() + key.getWidth() + key.getHorizontalGap();
++            if (x < key.getX() - maxDistance || x >= right + maxDistance) continue;
++            // 0 in the gap between the letters and the space bar
++            final float height = Math.max(0, getBottomOfRowAbove(key, keyboard) - y)
++                    / (float) keyboard.mMostCommonKeyHeight;
++            if (height <= MAX_HEIGHT) return (int) (height * COST_OF_HEIGHT);
++        }
++        return -1;
++    }
++
++    /** Not from the gap of the key itself, because the rows can have different heights. */
++    private static int getBottomOfRowAbove(final Key spaceKey, final Keyboard keyboard) {
++        int bottomOfRowAbove = 0;
++        for (final Key key : keyboard.getSortedKeys()) {
++            final int bottom = key.getY() + key.getHeight();
++            if (bottom <= spaceKey.getY()) bottomOfRowAbove = Math.max(bottomOfRowAbove, bottom);
++        }
++        return bottomOfRowAbove;
++    }
++}
+diff --git a/java/src/org/futo/inputmethod/latin/utils/SuggestionResults.java b/java/src/org/futo/inputmethod/latin/utils/SuggestionResults.java
+index c83f78ae6..3adfb9226 100644
+--- a/java/src/org/futo/inputmethod/latin/utils/SuggestionResults.java
++++ b/java/src/org/futo/inputmethod/latin/utils/SuggestionResults.java
+@@ -49,8 +49,13 @@ public final class SuggestionResults extends TreeSet<SuggestedWordInfo> {
+     @Nullable
+     public Set<String> mAllowedCorrections = null;
+ 
++    /** If not null, the words that were meant, as the typed word has letters in place of spaces. */
++    @Nullable
++    public SuggestedWordInfo mMissedSpaces = null;
++
+     public boolean isCorrectionAllowed(final String word, final Locale locale) {
+         if (mAllowedCorrections == null) return true;
++        if (mMissedSpaces != null && mMissedSpaces.mWord.equalsIgnoreCase(word)) return true;
+         // The quotes that the user typed after the word may have been added to the correction
+         final String withoutQuotes = word.substring(0,
+                 word.length() - StringUtils.getTrailingSingleQuotesCount(word));
+diff --git a/java/src/org/futo/inputmethod/latin/xlm/LanguageModelFacilitator.kt b/java/src/org/futo/inputmethod/latin/xlm/LanguageModelFacilitator.kt
+index 47780c12d..f11c5bd57 100644
+--- a/java/src/org/futo/inputmethod/latin/xlm/LanguageModelFacilitator.kt
++++ b/java/src/org/futo/inputmethod/latin/xlm/LanguageModelFacilitator.kt
+@@ -242,6 +242,13 @@ public class LanguageModelFacilitator(
+             14, values.ngramContext.isBeginningOfSentenceContext, false)
+         suggestionResults.mAllowedCorrections = suggestedWordsDict.mAllowedCorrections
+ 
++        // The model only suggests single words, so it can't weigh these against its own suggestions
++        val missedSpaces = suggestedWordsDict.mMissedSpaces?.takeIf { suggestionBlacklist.isSuggestedWordOk(it) }
++        if(missedSpaces != null) {
++            suggestionResults.mMissedSpaces = missedSpaces
++            suggestionResults.add(missedSpaces)
++        }
++
+ 
+         val reweightedSuggestions = lmSuggestions.mapIndexedNotNull { i, it ->
+             if(transformerWeight == Float.NEGATIVE_INFINITY) { null } else {
+@@ -263,7 +270,7 @@ public class LanguageModelFacilitator(
+         val maxWord = reweightedSuggestions.maxByOrNull { it.mScore }
+ 
+         val suggestedWordsDictList = suggestedWordsDict.mSuggestedWordInfoList.filter {
+-            suggestionBlacklist.isSuggestedWordOk(it)
++            suggestionBlacklist.isSuggestedWordOk(it) && !it.mWord.equals(missedSpaces?.mWord, ignoreCase = true)
+         }.toMutableList()
+ 
+         var maxWordDict = suggestedWordsDictList.maxByOrNull {

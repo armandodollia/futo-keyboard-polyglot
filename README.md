@@ -9,7 +9,8 @@ free, non-commercial sharing.
 - **Transformer autocorrect and prediction in any alphabet:** Greek, Albanian (ë, ç), Cyrillic and others (patch 0001).
 - **Dictation cleanup:** after voice input, an LLM tidies the transcript or turns rambling into a short message, on a
   server you run, on the phone itself, or both in parallel (patches 0002 and 0003).
-- **Space bar touch area:** taps just above the space bar type a space instead of b/v/n (patches 0007 and 0009).
+- **Space bar touch area:** taps just above the space bar type a space instead of b/v/n/m (patches 0007, 0009 and 0012).
+- **Missed spaces get put back:** autocorrect turns "thebcat" into "the cat" (patch 0012).
 - **Typos it learned still get fixed:** leaving a typo of a common word in twice no longer turns autocorrect off for it
   (patch 0011).
 - **Training tooling** (`training/`): the typing model, voice model, dictionary and cleanup model for a new language.
@@ -105,6 +106,8 @@ bar used to type the letter above it (usually b):
   to the letter above it. Keys above it that aren't letters (shift, digits, symbols) keep their whole area.
 - **After a finished word**, the lower part of a letter above the space bar also types a space, if that letter can't
   continue the word. After "the", a low v is a space and a low n is still an n ("then").
+- **Letters right beside the space bar count too, after a finished word** (0012), with the half of their key that is nearest
+  to it. On the standard layout that is the m on the right, and the x or the z on the left.
 - **Letters that continue the word keep their key** (0009). In the middle of a word that includes the gap below them.
   Until rev 13 the lower third of these letters became a space after every finished word, which cut words in two
   ("and" → "a d", "have" → "ha e") where autocorrect couldn't repair them.
@@ -114,8 +117,11 @@ bar used to type the letter above it (usually b):
 - **When nothing is known about the word**, only the first column of the table applies: at the start of a word, right
   after a backspace, in fields without autocorrect, with "Smart key-hit detection" off, while an accessibility service
   is on, and for words in no dictionary.
+- **In languages written without spaces**, such as Thai, a finished word doesn't make the space bar's area larger than the
+  setting says (0012).
 - **Off with TalkBack**, which reads out the key under your finger.
-- **Setting:** Settings → Text Prediction → *Space bar touch area*. It only affects the letters right above the space bar.
+- **Setting:** Settings → Text Prediction → *Space bar touch area*. It only affects the letters right above the space bar
+  and, from Small up, the ones beside those.
 
   | Option | Types a space, unless the letter continues an unfinished word | After a finished word that the letter can't continue |
   |---|---|---|
@@ -167,6 +173,33 @@ also replaces many of your own words.
 **If it corrects a word you meant,** tap your spelling in the suggestion bar, or press backspace right after the space and
 type on. Doing that once counts as typing the word six times. This only works where the keyboard may learn, so not in
 private fields, with personalized suggestions off, or for words blocked as offensive. Words typed by swiping work as before.
+
+### 0012: Missed spaces
+
+`patches/0012-missed-spaces.patch`. A space that lands on a letter joins two words: "thebcat", "getbgoing". Stock FUTO often
+found the right words, but then preferred a single word from the typing model ("getting"), and it stopped correcting a joined
+word once you'd typed it twice. Now autocorrect puts the space back when all of this is true:
+
+- **The tap was close enough to the space bar:** in the gap above it or on the lower nine tenths of a letter key, and at most
+  one key to the side.
+- **What's left are words you could have meant:** reasonably common in your language dictionaries, in your personal
+  dictionary, or typed at least six times. Words of one or two letters have to be very common, such as a, I, in or to,
+  and words that are all fairly rare aren't separated.
+- **The joined word isn't a word itself:** it's in none of your dictionaries and you have typed it fewer than six times.
+- **It isn't more likely a typo of one word:** if a word is one letter off and at least as likely as the separate words
+  together, autocorrect works as before.
+
+It puts back up to two spaces per word ("inbthebcar" → "in the car"). On a hardware keyboard, which has no tap positions,
+and in languages written without spaces, such as Thai, autocorrect works as before.
+
+Some unknown words get split by mistake, such as "basecamp" → "base amp". **To keep a word whole,** press backspace right
+after the space and type on, or tap your spelling in the suggestion bar. As with learned typos (0011), once is enough where
+the keyboard may learn. Words that autocorrect separated aren't learned, so a mistake you undo leaves nothing behind.
+
+Words and phrases you block are now also left out when they're part of a longer suggestion, with or without capitals. If
+offensive words are blocked, autocorrect doesn't separate a word into those either, even if you type them often or added them
+to your personal dictionary. FUTO's dictionaries mark offensive words per language and spelling: "john" is marked in the
+English one, but the name John is not, so names like that can still appear.
 
 ### The build
 
